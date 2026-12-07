@@ -77,13 +77,13 @@ inactivity.
 
 This project uses `uv` for dependency management. Virtual environment is at `.venv/`.
 
-> **Claude Code on the web / fresh sandbox?** Start with
-> [CLAUDE_CODE_SETUP.md](CLAUDE_CODE_SETUP.md). It covers the hurdles a
-> fresh, network-restricted container hits before any command below works:
-> missing `libpq-dev` (psycopg-c build failure), bootstrapping PostgreSQL,
-> creating a login-capable test user, the Stripe API call on login that
-> 500s without network access, and stubbing blocked CDN scripts for
-> browser-based verification.
+Claude Code web sessions are provisioned by `.claude/hooks/session-start.sh`
+(libpq headers, Postgres and the `charj` database, `uv sync`). Redis isn't
+needed for tests. To run the app in a sandbox rather than only the tests, read
+[CLAUDE_CODE_SETUP.md](CLAUDE_CODE_SETUP.md): it covers creating a
+login-capable test user, the Stripe API call on login that 500s without
+network access, and stubbing blocked CDN scripts for browser-based
+verification.
 
 ### Running the Development Server
 
@@ -342,3 +342,4 @@ have at least one test that exercises the **unmodified default settings**.
 See `test_default_minimum_accepts_fifty_cents` in `charj/cards/tests.py`
 for the pattern; this exists because every minimum-amount test once
 overrode the setting and a $1.00 default shipped unnoticed.
+
