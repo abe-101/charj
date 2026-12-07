@@ -77,13 +77,13 @@ inactivity.
 
 This project uses `uv` for dependency management. Virtual environment is at `.venv/`.
 
-> **Claude Code on the web / fresh sandbox?** Start with
-> [CLAUDE_CODE_SETUP.md](CLAUDE_CODE_SETUP.md). It covers the hurdles a
-> fresh, network-restricted container hits before any command below works:
-> missing `libpq-dev` (psycopg-c build failure), bootstrapping PostgreSQL,
-> creating a login-capable test user, the Stripe API call on login that
-> 500s without network access, and stubbing blocked CDN scripts for
-> browser-based verification.
+Claude Code web sessions are provisioned by `.claude/hooks/session-start.sh`
+(libpq headers, Postgres and the `charj` database, `uv sync`). Redis isn't
+needed for tests. To run the app in a sandbox rather than only the tests, read
+[CLAUDE_CODE_SETUP.md](CLAUDE_CODE_SETUP.md): it covers creating a
+login-capable test user, the Stripe API call on login that 500s without
+network access, and stubbing blocked CDN scripts for browser-based
+verification.
 
 ### Running the Development Server
 
@@ -342,3 +342,35 @@ have at least one test that exercises the **unmodified default settings**.
 See `test_default_minimum_accepts_fifty_cents` in `charj/cards/tests.py`
 for the pattern; this exists because every minimum-amount test once
 overrode the setting and a $1.00 default shipped unnoticed.
+
+## General Coding Preferences
+- Always prefer simple solutions.
+- Avoid duplication: check whether the codebase already has similar code and functionality before writing more.
+- Only make changes that are requested, or that you are confident are well understood and related to the request.
+- When fixing a bug, exhaust the existing implementation before introducing a new pattern or technology. If you do introduce one, remove the old implementation so there is no duplicate logic.
+- Think about what other areas of code a change might affect.
+- Keep the codebase clean and organized. Avoid writing scripts to files, especially ones likely to run only once.
+- Never add mock data to functions. Mocks belong only in tests or utilities used only by tests.
+- Never overwrite the `.env` file without asking first.
+- Avoid code comments. Only add one when there is something important a reader can't learn from the code itself.
+- Write code that reads top to bottom. Prefer plain `if X: raise Y` / `return Z` over lookup dicts, context managers, or other indirection.
+- Keep code inline. Only extract a helper function once the same code has two callers.
+
+## Planning Work
+- Start with the behavior the user wants to change or protect. Choose the simplest approach that covers it. Put each independent reason for changing the code in its own commit.
+- Keep it lean. Build only what the next milestone needs, and leave everything else out until real usage shows it's needed.
+- Work in small PRs, one step at a time. Each PR is reviewed and merged before the next one starts.
+- Allow for real-world cases in the design, even when the first version is basic. For example, the same user doing the same thing again later.
+
+## Git Workflow
+- All work is done on a new branch and merged through a pull request. Never commit directly to `main`.
+- Every commit must be atomic: one logical change that stands on its own.
+- History on a feature branch may be rewritten (rebase, squash, reorder, amend) to keep commits atomic before merging.
+- Commit messages and PR descriptions explain *why* the change was made, not *what* changed; the diff already shows what.
+- Before writing the PR description, review the full branch against its base. Explain the problem, who is affected, and why this approach fits.
+- Open PRs with the `open-pr` skill (`.claude/skills/open-pr/`).
+- The repo is public, and so are commit messages and PR descriptions. A merged commit message can't be edited, and an edited PR keeps its old text in its history. Keep both free of:
+  - User data: names, emails, card brands with last 4 digits, charge amounts or schedules of a real user, and log or Sentry excerpts that contain any of these.
+  - Stripe identifiers from live or test accounts: customer, payment method, subscription, price, product and event IDs, and API keys.
+  - Production numbers: counts of users, cards, subscriptions, charges or failures; traffic or revenue; per-deploy or per-incident figures.
+  - Describe the problem in words ("some renewals fail with a declined card"); if an example helps, make one up.

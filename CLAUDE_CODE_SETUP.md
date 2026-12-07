@@ -2,39 +2,21 @@
 
 Setup guide for Claude Code on the web and other fresh, network-restricted
 sandbox environments. Every hurdle documented here was hit in a real agent
-session — follow this file top to bottom and `uv run pytest` and the dev
-server will work on a fresh clone.
+session — the session-start hook handles the test setup, and the rest of this
+file gets the dev server working.
 
-## 1. System prerequisites
+## 1–2. Dependencies and PostgreSQL
 
-`psycopg-c` is compiled from source during `uv sync` and fails with
-`pg_config.h: No such file or directory` unless the PostgreSQL client
-headers are installed:
-
-```bash
-sudo apt-get install -y libpq-dev
-```
-
-## 2. PostgreSQL
-
-The default `DATABASE_URL` is `postgres:///charj` (peer-authenticated local
-socket). A fresh container has the cluster stopped and no role or database:
+`.claude/hooks/session-start.sh` runs at the start of every Claude Code web
+session. It installs `libpq-dev` (psycopg-c is compiled from source and needs
+`pg_config`), starts PostgreSQL, creates a role for the current user and the
+`charj` database, and runs `uv sync`. `uv run pytest` works as soon as the
+session starts. On another fresh sandbox, run the hook by hand with
+`CLAUDE_CODE_REMOTE=true .claude/hooks/session-start.sh`, then:
 
 ```bash
-pg_ctlcluster 16 main start    # adjust version; or: service postgresql start
-sudo -u postgres psql -c "CREATE ROLE \"$(whoami)\" SUPERUSER LOGIN;"
-sudo -u postgres createdb charj -O "$(whoami)"
-```
-
-Then:
-
-```bash
-uv sync
 uv run python manage.py migrate
 ```
-
-`uv run pytest` works from this point (tests use `config.settings.test`
-with `--reuse-db`).
 
 ## 3. Creating a user you can actually log in with
 
