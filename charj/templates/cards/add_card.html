@@ -127,9 +127,6 @@
         </div>
         <!-- Card Form -->
         <div id="card-errors" class="alert alert-danger d-none mb-3" role="alert"></div>
-        <div id="card-success"
-             class="alert alert-success d-none mb-3"
-             role="alert"></div>
         <form id="payment-form">
           {% csrf_token %}
           <div class="mb-3">
@@ -315,30 +312,6 @@
       }
     });
 
-    // Calculate next charge date
-    function calculateNextChargeDate(interval, intervalCount) {
-      const nextDate = new Date();
-      switch (interval) {
-        case 'day':
-          nextDate.setDate(nextDate.getDate() + intervalCount);
-          break;
-        case 'week':
-          nextDate.setDate(nextDate.getDate() + (7 * intervalCount));
-          break;
-        case 'month':
-          nextDate.setMonth(nextDate.getMonth() + intervalCount);
-          break;
-        case 'year':
-          nextDate.setFullYear(nextDate.getFullYear() + intervalCount);
-          break;
-      }
-      return nextDate.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-    }
-
     document.getElementById('payment-form').addEventListener('submit', async function(event) {
       event.preventDefault();
       setLoading(true);
@@ -394,16 +367,7 @@
           throw new Error(errorData.error || 'Failed to create subscription');
         }
 
-        // Success! Show message with charge details
-        const amountDisplay = formatCurrency(currentPricing.amountCents);
-        const nextChargeDate = calculateNextChargeDate(currentPricing.interval, currentPricing.intervalCount);
-        showSuccess(
-          'Card added successfully! You\'ve been charged ' + amountDisplay + ' today. Next charge: ' + nextChargeDate + '. Redirecting...'
-        );
-
-        setTimeout(() => {
-          window.location.href = '{% url "cards:dashboard" %}';
-        }, 3000);
+        window.location.href = '{% url "cards:dashboard" %}';
 
       } catch (error) {
         console.error('Error:', error);
@@ -428,23 +392,9 @@
 
     function showError(message) {
       const errorDiv = document.getElementById('card-errors');
-      const successDiv = document.getElementById('card-success');
-      successDiv.classList.add('d-none');
       errorDiv.textContent = message;
       errorDiv.classList.remove('d-none');
       errorDiv.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest'
-      });
-    }
-
-    function showSuccess(message) {
-      const errorDiv = document.getElementById('card-errors');
-      const successDiv = document.getElementById('card-success');
-      errorDiv.classList.add('d-none');
-      successDiv.textContent = message;
-      successDiv.classList.remove('d-none');
-      successDiv.scrollIntoView({
         behavior: 'smooth',
         block: 'nearest'
       });
