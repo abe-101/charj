@@ -49,3 +49,13 @@ def test_sitemap_lists_the_landing_pages(client):
 
     for page in LANDING_PAGES:
         assert f"{reverse(page)}</loc>" in xml
+
+
+@pytest.mark.parametrize("page", ["home", "pricing"])
+def test_faq_structured_data_matches_the_visible_questions(client, page):
+    html = client.get(reverse(page)).content.decode()
+
+    faq = next(b for b in json_ld_blocks(html) if b["@type"] == "FAQPage")
+    visible = re.findall(r"<summary>(.*?)</summary>", html)
+
+    assert [q["name"] for q in faq["mainEntity"]] == visible

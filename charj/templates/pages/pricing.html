@@ -3,10 +3,10 @@
 {% load static %}
 
 {% block title %}
-  Pricing - Charj Credit Card Keep-Alive Service
+  Pricing: Keep a Credit Card Active from $0.50 a Charge | Charj
 {% endblock title %}
 {% block meta_description %}
-  Charj pricing: you choose your amount starting at $0.50. Pick daily, weekly, monthly, or yearly. No hidden fees. Cancel anytime.
+  The scheduled charges are the whole price of Charj. Pick any amount from $0.50 and how often to charge it. $1 every six months comes to $2 a year per card. No other fees.
 {% endblock meta_description %}
 {% block canonical_url %}
   https://charj.cc/pricing/
@@ -15,19 +15,19 @@
   https://charj.cc/pricing/
 {% endblock og_url %}
 {% block og_title %}
-  Pricing - Charj
+  Charj pricing: the charges are the price
 {% endblock og_title %}
 {% block og_description %}
-  You choose your price. Starting at $0.50. No hidden fees.
+  Pick any amount from $0.50 and how often to charge it. No other fees.
 {% endblock og_description %}
 {% block twitter_url %}
   https://charj.cc/pricing/
 {% endblock twitter_url %}
 {% block twitter_title %}
-  Pricing - Charj
+  Charj pricing: the charges are the price
 {% endblock twitter_title %}
 {% block twitter_description %}
-  You choose your price. Starting at $0.50.
+  Pick any amount from $0.50 and how often to charge it. No other fees.
 {% endblock twitter_description %}
 {% block nav_pricing_active %}
   active
@@ -37,9 +37,9 @@
     {
       "@context": "https://schema.org",
       "@type": "Service",
-      "name": "Charj Credit Card Keep-Alive Service",
-      "serviceType": "Credit card keep-alive",
-      "description": "Automated charges to keep credit cards active and prevent closure due to inactivity.",
+      "name": "Charj",
+      "serviceType": "Credit card inactivity prevention",
+      "description": "Small automatic charges on a schedule you set, so unused credit cards keep showing activity and aren't closed for inactivity.",
       "image": "https://charj.cc{% static 'images/og-image.png' %}",
       "url": "https://charj.cc/pricing/",
       "provider": {
@@ -47,12 +47,11 @@
         "name": "Charj",
         "url": "https://charj.cc/"
       },
-      "areaServed": "US",
       "offers": {
         "@type": "Offer",
         "price": "0.50",
         "priceCurrency": "USD",
-        "availability": "https://schema.org/InStock",
+        "description": "Minimum amount per scheduled charge. The charges are the only cost.",
         "url": "https://charj.cc/pricing/"
       }
     }
@@ -80,24 +79,45 @@
       "@type": "FAQPage",
       "mainEntity": [{
         "@type": "Question",
-        "name": "How much does Charj cost?",
+        "name": "Why do I choose the amount?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "You choose. Select any amount starting from $0.50 and pick your frequency (daily, weekly, monthly, or yearly). Most users choose $1 per year per card."
+          "text": "The charge only has to post to keep the card active, so a small amount does the job. Some people would rather see a charge on every monthly statement, so they pick a shorter schedule."
         }
       }, {
         "@type": "Question",
-        "name": "Are there any hidden fees?",
+        "name": "What are the smallest and largest charges?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. You pay the amount you choose on the schedule you select. No setup fees, no cancellation fees."
+          "text": "Each charge can be anywhere from $0.50 to $1,000."
         }
       }, {
         "@type": "Question",
-        "name": "Can I cancel?",
+        "name": "Is the price per card?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, anytime. Cancel through your dashboard or Stripe's portal. No fees."
+          "text": "Yes. Every card has its own amount and schedule, and you pay only that card's charges."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Can I change a card's amount or schedule?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Stop the card's current schedule, then add the card again with the new amount and schedule."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Are there any other fees?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There is no sign-up fee, account fee or fee to stop. You pay only the charges you schedule."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Can I get a refund?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Charges already made aren't refunded. Stop a card's schedule at any time and nothing more is charged to it."
         }
       }]
     }
@@ -118,8 +138,10 @@
     <div class="container">
       <div class="row">
         <div class="col-lg-8 mx-auto">
-          <h1 class="hero-title">Pricing</h1>
-          <p class="hero-subtitle">You choose. No hidden fees.</p>
+          <h1 class="hero-title">The charges are the price</h1>
+          <p class="hero-subtitle">
+            You pick how much each charge is and how often it happens. That's all you pay. There are no other fees.
+          </p>
         </div>
       </div>
     </div>
@@ -127,33 +149,39 @@
   <section>
     <div class="container">
       <div class="row justify-content-center">
-        <div class="col-lg-6">
-          <div class="pricing-card text-center">
-            <div class="price-tag">
-              <div class="price">You choose</div>
-              <div class="price-period">$0.50 minimum</div>
-            </div>
-            <div class="mt-4">
-              <h3>How it works</h3>
-              <ul class="text-start pricing-features">
-                <li>Pick any amount from $0.50 to whatever you want</li>
-                <li>Pick a frequency: daily, weekly, monthly, or yearly</li>
-                <li>Each card has its own subscription</li>
-                <li>Cancel anytime through dashboard or Stripe portal</li>
-              </ul>
-            </div>
-            <div class="mt-4">
-              <h3>What most people choose</h3>
-              <p class="lead">
-                <strong>$1/year per card</strong>
-              </p>
-              <p class="text-muted">
-                Yearly is the most common choice. One charge per year keeps the card active. That's the point.
-              </p>
-            </div>
-            <a href="{% url 'account_signup' %}"
-               class="btn btn-primary btn-lg w-100 mt-4">Get Started</a>
-          </div>
+        <div class="col-lg-8">
+          <h2 class="mb-4">What a card costs</h2>
+          <table class="table mb-3">
+            <thead>
+              <tr>
+                <th scope="col">Schedule</th>
+                <th scope="col" class="text-end">Per year</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$1 every six months (recommended)</td>
+                <td class="text-end">$2</td>
+              </tr>
+              <tr>
+                <td>$1 once a year</td>
+                <td class="text-end">$1</td>
+              </tr>
+              <tr>
+                <td>$0.50 every three months</td>
+                <td class="text-end">$2</td>
+              </tr>
+              <tr>
+                <td>$1 every month</td>
+                <td class="text-end">$12</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-muted mb-4">
+            Any amount from $0.50 to $1,000 works, charged as often as every day or as rarely as every three years.
+            The first charge happens when you add the card.
+          </p>
+          <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Add your first card</a>
         </div>
       </div>
     </div>
@@ -162,52 +190,48 @@
     <div class="container">
       <div class="row justify-content-center">
         <div class="col-lg-8">
-          <h2 class="mb-4">FAQ</h2>
+          <h2 class="mb-4">Questions</h2>
           <div class="faq-item">
-            <details open>
-              <summary>Why do I choose the price?</summary>
+            <details>
+              <summary>Why do I choose the amount?</summary>
               <div class="faq-answer">
-                Different people have different preferences. Some want minimal yearly charges. Others want monthly visibility on their statements. You know what works for you.
+                The charge only has to post to keep the card active, so a small amount does the job. Some people would rather see a charge on every monthly statement, so they pick a shorter schedule.
               </div>
             </details>
           </div>
           <div class="faq-item">
             <details>
-              <summary>What's the minimum?</summary>
-              <div class="faq-answer">$0.50. That's the smallest amount Stripe can reliably process.</div>
+              <summary>What are the smallest and largest charges?</summary>
+              <div class="faq-answer">Each charge can be anywhere from $0.50 to $1,000.</div>
             </details>
           </div>
           <div class="faq-item">
             <details>
-              <summary>Is there a maximum?</summary>
+              <summary>Is the price per card?</summary>
+              <div class="faq-answer">Yes. Every card has its own amount and schedule, and you pay only that card's charges.</div>
+            </details>
+          </div>
+          <div class="faq-item">
+            <details>
+              <summary>Can I change a card's amount or schedule?</summary>
               <div class="faq-answer">
-                No practical limit. Though if you're charging yourself $1000/month to keep a card active, you might want to reconsider.
+                Stop the card's current schedule, then add the card again with the new amount and schedule.
               </div>
             </details>
           </div>
           <div class="faq-item">
             <details>
-              <summary>Per card or per account?</summary>
-              <div class="faq-answer">Per card. Each card you add gets its own subscription with its own amount and schedule.</div>
-            </details>
-          </div>
-          <div class="faq-item">
-            <details>
-              <summary>Can I change my price later?</summary>
-              <div class="faq-answer">Yes. Modify through the Stripe customer portal.</div>
-            </details>
-          </div>
-          <div class="faq-item">
-            <details>
-              <summary>Any hidden fees?</summary>
-              <div class="faq-answer">No. You pay what you choose. No setup fee, no account fee, no cancellation fee.</div>
-            </details>
-          </div>
-          <div class="faq-item">
-            <details>
-              <summary>Refunds?</summary>
+              <summary>Are there any other fees?</summary>
               <div class="faq-answer">
-                The charges are typically very small and go through successfully. We don't offer refunds for processed charges, but you can cancel anytime to stop future charges.
+                No. There is no sign-up fee, account fee or fee to stop. You pay only the charges you schedule.
+              </div>
+            </details>
+          </div>
+          <div class="faq-item">
+            <details>
+              <summary>Can I get a refund?</summary>
+              <div class="faq-answer">
+                Charges already made aren't refunded. Stop a card's schedule at any time and nothing more is charged to it.
               </div>
             </details>
           </div>
@@ -217,9 +241,9 @@
   </section>
   <section class="cta-section">
     <div class="container">
-      <h2>Ready?</h2>
-      <p>$1/year keeps your card active.</p>
-      <a href="{% url 'account_signup' %}" class="btn btn-secondary btn-lg">Get Started</a>
+      <h2>Keep the cards you've had for years</h2>
+      <p>$1 every six months keeps a card showing activity.</p>
+      <a href="{% url 'account_signup' %}" class="btn btn-secondary btn-lg">Add your first card</a>
     </div>
   </section>
 {% endblock content %}
