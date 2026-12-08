@@ -4,6 +4,9 @@
 from pathlib import Path
 
 import environ
+from csp.constants import NONCE
+from csp.constants import NONE
+from csp.constants import SELF
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 # charj/
@@ -150,6 +153,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/dev/ref/settings/#middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "csp.middleware.CSPMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -356,3 +360,44 @@ STRIPE_MAX_INTERVAL_COUNT = env.int("STRIPE_MAX_INTERVAL_COUNT", default=36)
 CARDS_MAX_REQUESTS_PER_HOUR = env.int("CARDS_MAX_REQUESTS_PER_HOUR", default=100)
 # How many cards one account can keep active at once
 CARDS_MAX_ACTIVE_PER_ACCOUNT = env.int("CARDS_MAX_ACTIVE_PER_ACCOUNT", default=50)
+
+# Content-Security-Policy, report-only until real traffic shows no violations
+CONTENT_SECURITY_POLICY_REPORT_ONLY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": [
+            SELF,
+            NONCE,
+            "https://js.stripe.com",
+            "https://*.js.stripe.com",
+            "https://cdnjs.cloudflare.com",
+            "https://www.googletagmanager.com",
+            "https://m.charj.cc",
+        ],
+        "style-src": [SELF, "https://fonts.googleapis.com"],
+        "font-src": [SELF, "https://fonts.gstatic.com"],
+        "img-src": [
+            SELF,
+            "data:",
+            "https://*.stripe.com",
+            "https://*.google-analytics.com",
+        ],
+        "connect-src": [
+            SELF,
+            "https://api.stripe.com",
+            "https://m.charj.cc",
+            "https://us.i.posthog.com",
+            "https://*.google-analytics.com",
+            "https://*.analytics.google.com",
+            "https://www.googletagmanager.com",
+        ],
+        "frame-src": [
+            "https://js.stripe.com",
+            "https://*.js.stripe.com",
+            "https://hooks.stripe.com",
+        ],
+        "object-src": [NONE],
+        "base-uri": [SELF],
+        "frame-ancestors": [NONE],
+    },
+}

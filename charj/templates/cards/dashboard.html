@@ -32,8 +32,7 @@
               <div class="card-list-item">
                 <div class="card-logo">
                   <img src="{% static 'images/networks/' %}{{ card.brand_image }}"
-                       alt="{{ card.brand }}"
-                       onerror="this.onerror=null; this.src='{% static 'images/networks/card.png' %}';" />
+                       alt="{{ card.brand }}" />
                 </div>
                 <div class="card-info">
                   <div class="card-number">•••• •••• •••• {{ card.last4 }}</div>
