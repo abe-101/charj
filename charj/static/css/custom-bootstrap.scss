@@ -103,21 +103,6 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 // CUSTOM COMPONENT STYLES
 // ============================================================================
 
-// Typography Enhancements
-// ============================================================================
-
-// Display heading utility class
-.display-serif {
-  font-family: $font-family-display;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-// Body text with display font
-.text-serif {
-  font-family: $font-family-display;
-}
-
 // Subtle text animation
 @keyframes fadeInUp {
   from {
@@ -687,86 +672,12 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   min-width: 0;
 }
 
-.card-number {
-  font-family: $font-family-monospace;
-  font-size: 1rem;
-  font-weight: 600;
-  color: $charj-navy;
-  margin-bottom: 0.25rem;
-}
-
-.card-expiry {
-  font-size: 0.875rem;
-  color: $charj-navy-medium;
-}
-
-.card-next-charge {
-  font-size: 0.875rem;
-  color: $charj-navy-medium;
-  margin-top: 0.25rem;
-}
-
 // Card Badges Container
 .card-badges {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
-}
-
-// Summary Card (Dashboard header card)
-.summary-card {
-  background: linear-gradient(135deg, $charj-navy 0%, $charj-navy-medium 100%);
-  color: white;
-  border: none;
-  border-radius: $border-radius-xl;
-  padding: 2rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 8px 24px rgba($charj-navy, 0.2);
-
-  // Force all text to be white/light on dark background
-  h1, h2, h3, h4, h5, h6 {
-    color: white !important;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  p, small, strong {
-    color: white !important;
-  }
-
-  .display-4 {
-    color: white !important;
-    font-weight: 700;
-    font-family: $font-family-display;
-  }
-
-  .opacity-90 {
-    opacity: 0.9;
-  }
-
-  .opacity-75 {
-    opacity: 0.75;
-  }
-}
-
-// Empty State
-.empty-state-icon {
-  font-size: 3.5rem;
-  margin-bottom: 1rem;
-  opacity: 0.3;
-}
-
-// Quick Action Cards
-.quick-action-card {
-  transition: all 0.3s ease;
-  border: 1px solid rgba($charj-navy, 0.08);
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba($charj-navy, 0.12) !important;
-    border-color: $charj-gold-light;
-  }
 }
 
 // Stripe Elements Styling
