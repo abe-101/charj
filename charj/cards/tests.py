@@ -1,4 +1,6 @@
 import json
+from datetime import UTC
+from datetime import datetime
 from http import HTTPStatus
 
 import pytest
@@ -597,6 +599,7 @@ def _subscribe(customer, pm_id, amount_cents, interval, interval_count):
         plan=plan,
         price=price,
         livemode=False,
+        stripe_data=stripe_fixtures.SUBSCRIPTION_RESPONSE["items"]["data"][0],
     )
     return subscription
 
@@ -614,6 +617,7 @@ class TestGetUserCardsSubscriptions:
         assert card.subscription_id == "sub_pm_monthly"
         assert card.subscription_status == "active"
         assert card.subscription_price_display == "$5 every 3 months"
+        assert card.next_billing_date == datetime(2026, 12, 24, 3, 9, 4, tzinfo=UTC)
 
     def test_each_card_gets_only_its_own_subscription(self, user: User):
         customer, _ = Customer.get_or_create(subscriber=user)
