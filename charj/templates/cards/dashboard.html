@@ -3,134 +3,95 @@
 {% load static %}
 
 {% block title %}
-  Card Management
+  Your cards
 {% endblock title %}
 {% block content %}
-  <div class="container mt-4">
+  <div class="container mt-4 mb-5">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <h2 class="mb-4">Card Management</h2>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h1 class="h2 mb-0">Your cards</h1>
+          {% if has_cards %}
+            <a href="{% url 'cards:add' %}" class="btn btn-primary">Add a card</a>
+          {% endif %}
+        </div>
         {% if has_cards %}
-          <!-- Total Cost Summary -->
-          <div class="summary-card">
-            <div class="row align-items-center">
-              <div class="col-md-8">
-                <h5 class="mb-1">Your Active Subscriptions</h5>
-                <p class="mb-0 opacity-90">{{ cards_data|length }} card{{ cards_data|length|pluralize }} with individual pricing</p>
-                <small class="opacity-75">Each card has its own subscription and billing cycle</small>
+          <p class="text-muted mb-4">
+            {{ active_count }} card{{ active_count|pluralize }} kept active, {{ yearly_cost }} a year in charges.
+          </p>
+          {% for card in cards_data %}
+            <div class="card-list-item">
+              <div class="card-logo">
+                <img src="{% static 'images/networks/' %}{{ card.brand_image }}"
+                     alt="{{ card.brand|title }}" />
               </div>
-              <div class="col-md-4 text-end">
-                <h1 class="display-4 mb-0">{{ cards_data|length }}</h1>
-                <small class="opacity-75">card{{ cards_data|length|pluralize }}</small>
-              </div>
-            </div>
-          </div>
-          <!-- Cards List -->
-          <div class="mb-4">
-            <h5 class="mb-3 text-muted fw-normal">Your Cards</h5>
-            {% for card in cards_data %}
-              <div class="card-list-item">
-                <div class="card-logo">
-                  <img src="{% static 'images/networks/' %}{{ card.brand_image }}"
-                       alt="{{ card.brand }}" />
-                </div>
-                <div class="card-info">
-                  <div class="card-number">•••• •••• •••• {{ card.last4 }}</div>
-                  <div class="card-expiry">Expires {{ card.exp_month|stringformat:"02d" }}/{{ card.exp_year }}</div>
-                  {% if card.subscription_price_display %}
-                    <div class="card-subscription-price text-primary fw-semibold">{{ card.subscription_price_display }}</div>
-                  {% endif %}
+              <div class="card-info">
+                <div class="fw-semibold">{{ card.brand|title }} ending {{ card.last4 }}</div>
+                <div class="small text-muted">Expires {{ card.exp_month|stringformat:"02d" }}/{{ card.exp_year }}</div>
+                {% if card.is_active or card.charge_declined %}
+                  <div class="small mt-1">{{ card.subscription_price_display }}</div>
                   {% if card.next_billing_date %}
-                    <div class="card-next-charge small text-muted">
-                      Next charge: {{ card.next_billing_date|date:"M d, Y" }}
-                      {% if card.subscription_amount_display %}({{ card.subscription_amount_display }}){% endif %}
-                    </div>
+                    <div class="small text-muted">Next charge {{ card.next_billing_date|date:"M j, Y" }}</div>
                   {% endif %}
-                </div>
-                <div class="card-badges">
-                  {% if card.is_default %}<span class="badge bg-primary rounded-pill">Default</span>{% endif %}
-                  {% if card.is_active %}
-                    <span class="badge bg-success rounded-pill">Active</span>
-                  {% elif card.subscription_status == "past_due" %}
-                    <span class="badge bg-warning text-dark rounded-pill">Past Due</span>
-                  {% elif card.subscription_status == "canceled" %}
-                    <span class="badge bg-secondary rounded-pill">Canceled</span>
-                  {% elif card.subscription_status == "incomplete" %}
-                    <span class="badge bg-info text-dark rounded-pill">Incomplete</span>
-                  {% elif card.has_subscription %}
-                    <span class="badge bg-secondary rounded-pill">{{ card.subscription_status|title }}</span>
-                  {% else %}
-                    <span class="badge bg-warning text-dark rounded-pill">No Subscription</span>
-                  {% endif %}
-                </div>
+                {% endif %}
+                {% if card.charge_declined %}
+                  <p class="small text-danger mt-2 mb-0">
+                    The last charge was declined, so this card isn't showing new activity. Check with your bank, or
+                    stop these charges and add the card again.
+                  </p>
+                {% elif card.setup_failed %}
+                  <p class="small text-danger mt-2 mb-0">
+                    The first charge didn't go through, so nothing is scheduled. Add the card again to try once more.
+                  </p>
+                {% endif %}
+                {% if card.expires_before_next_charge %}
+                  <p class="small text-warning-emphasis mt-2 mb-0">
+                    This card expires before its next charge. When your bank sends a replacement, Stripe usually updates
+                    it automatically. If not, the charge will be declined and shown here.
+                  </p>
+                {% endif %}
+                {% if card.added_more_than_once %}
+                  <p class="small text-warning-emphasis mt-2 mb-0">
+                    You've added this card more than once, so it's charged on each schedule. Stop the one you don't
+                    need.
+                  </p>
+                {% endif %}
               </div>
-            {% endfor %}
-          </div>
+              <div class="card-badges text-end">
+                {% if card.is_active %}
+                  <span class="badge bg-success rounded-pill">Active</span>
+                {% elif card.charge_declined %}
+                  <span class="badge bg-danger rounded-pill">Declined</span>
+                {% elif card.setup_failed %}
+                  <span class="badge bg-secondary rounded-pill">Not set up</span>
+                {% elif card.subscription_status == "canceled" %}
+                  <span class="badge bg-secondary rounded-pill">Stopped</span>
+                {% else %}
+                  <span class="badge bg-secondary rounded-pill">No schedule</span>
+                {% endif %}
+                {% if card.is_active or card.charge_declined %}
+                  <div class="mt-2">
+                    <a href="{% url 'cards:stop_charges' card.subscription_id %}"
+                       class="small link-secondary">Stop charges</a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+          <p class="small text-muted mt-4 mb-0">
+            <a href="{% url 'cards:customer_portal' %}" class="link-secondary">Receipts and billing history</a>
+            are kept by Stripe, our payment processor.
+          </p>
         {% else %}
-          <!-- Empty State -->
-          <div class="text-center py-5 mb-4">
-            <div class="empty-state-icon">💳</div>
-            <h5 class="text-muted">No Cards Yet</h5>
-            <p class="text-muted mb-3">Keep your credit cards active and prevent closures due to inactivity.</p>
-            <!-- How It Works Box -->
-            <div class="card border-primary mb-4 d-inline-block text-start max-width-400">
-              <div class="card-body">
-                <h6 class="card-title text-primary mb-3">How It Works</h6>
-                <ol class="mb-0 ps-3">
-                  <li class="mb-2">Add your card</li>
-                  <li class="mb-2">
-                    Choose your charge amount <strong>(from $0.50)</strong>
-                  </li>
-                  <li class="mb-2">
-                    Pick your billing frequency <strong>(daily to yearly)</strong>
-                  </li>
-                  <li class="mb-0">Your card stays active ✅</li>
-                </ol>
-              </div>
-            </div>
-            <p class="text-muted small mb-3">
-              Each card you add gets its own subscription.
-              <br />
-              Cancel anytime - no future charges.
+          <div class="py-4">
+            <p class="lead">Add the first card you want to keep open.</p>
+            <p class="text-muted">
+              Charj charges it a small amount on a schedule you pick, so the card keeps showing activity. We recommend
+              $1 every six months.
             </p>
-            <div class="alert alert-warning d-inline-block small mb-4 max-width-400">
-              <strong>💡 Recommended:</strong> Enable auto-pay on your card to ensure uninterrupted service.
-            </div>
-            <a href="{% url 'cards:add' %}" class="btn btn-primary btn-lg">Add Your First Card</a>
+            <a href="{% url 'cards:add' %}" class="btn btn-primary btn-lg">Add a card</a>
           </div>
         {% endif %}
-        <div class="mt-5">
-          <h5 class="mb-3 text-muted fw-normal">Quick Actions</h5>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <div class="card border-0 shadow-sm h-100 quick-action-card">
-                <div class="card-body">
-                  <h6 class="card-title fw-bold">Add New Card</h6>
-                  <p class="card-text text-muted small mb-1">Keep another card active.</p>
-                  <ul class="small text-muted mb-3 ps-3">
-                    <li>Choose your amount ($0.50+)</li>
-                    <li>Pick your billing frequency</li>
-                  </ul>
-                  <a href="{% url 'cards:add' %}" class="btn btn-primary btn-sm">Add Card</a>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="card border-0 shadow-sm h-100 quick-action-card">
-                <div class="card-body">
-                  <h6 class="card-title fw-bold">Manage Subscriptions</h6>
-                  <p class="card-text text-muted small mb-1">Stripe's secure portal lets you:</p>
-                  <ul class="small text-muted mb-3 ps-3">
-                    <li>View billing history</li>
-                    <li>Cancel subscriptions</li>
-                  </ul>
-                  <a href="{% url 'cards:customer_portal' %}"
-                     class="btn btn-secondary btn-sm">Open Portal →</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>

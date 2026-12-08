@@ -1,7 +1,10 @@
 """Service layer for card management functionality."""
 
+import calendar
 import logging
+from collections import Counter
 from datetime import UTC
+from datetime import date
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -64,6 +67,8 @@ class CardDisplay:
     subscription_amount_cents: int | None = None
     subscription_interval: str | None = None
     subscription_interval_count: int | None = None
+    fingerprint: str | None = None
+    added_more_than_once: bool = False
 
     @property
     def has_subscription(self) -> bool:
@@ -74,6 +79,40 @@ class CardDisplay:
     def is_active(self) -> bool:
         """Check if card has active subscription."""
         return self.subscription_status == "active"
+
+    @property
+    def charge_declined(self) -> bool:
+        return self.subscription_status in ("past_due", "unpaid")
+
+    @property
+    def setup_failed(self) -> bool:
+        return self.subscription_status in ("incomplete", "incomplete_expired")
+
+    @property
+    def expires_before_next_charge(self) -> bool:
+        if not self.is_active or not self.next_billing_date or not self.exp_year:
+            return False
+        last_day = calendar.monthrange(self.exp_year, self.exp_month)[1]
+        expiry = date(self.exp_year, self.exp_month, last_day)
+        return expiry < self.next_billing_date.date()
+
+    @property
+    def needs_attention(self) -> bool:
+        return (
+            self.charge_declined
+            or self.setup_failed
+            or self.expires_before_next_charge
+            or self.added_more_than_once
+        )
+
+    @property
+    def yearly_cost_cents(self) -> int:
+        if not self.is_active or not self.subscription_amount_cents:
+            return 0
+        charges_per_year = {"day": 365, "week": 52, "month": 12, "year": 1}
+        per_year = charges_per_year.get(self.subscription_interval or "", 0)
+        count = self.subscription_interval_count or 1
+        return round(self.subscription_amount_cents * per_year / count)
 
     @property
     def subscription_amount_display(self) -> str | None:
@@ -215,7 +254,18 @@ def get_user_cards(user) -> list[CardDisplay]:
                 subscription_amount_cents=subscription_amount_cents,
                 subscription_interval=subscription_interval,
                 subscription_interval_count=subscription_interval_count,
+                fingerprint=card_data.get("fingerprint"),
             ),
         )
+
+    scheduled = Counter(
+        card.fingerprint
+        for card in cards
+        if card.fingerprint and (card.is_active or card.charge_declined)
+    )
+    for card in cards:
+        card.added_more_than_once = (
+            card.is_active or card.charge_declined
+        ) and scheduled[card.fingerprint] > 1
 
     return cards

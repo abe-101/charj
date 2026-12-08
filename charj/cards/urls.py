@@ -16,6 +16,11 @@ urlpatterns = [
         name="customer_portal",
     ),
     path(
+        "<str:subscription_id>/stop/",
+        view=create_customer_portal_session_view,
+        name="stop_charges",
+    ),
+    path(
         "api/create-setup-intent/",
         view=create_setup_intent_view,
         name="create_setup_intent",

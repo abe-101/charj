@@ -7,6 +7,7 @@ import stripe
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
+from django.http import Http404
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -14,6 +15,7 @@ from django.utils.dateformat import format as format_date
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from djstripe.models import Customer
+from djstripe.models import Subscription
 
 from charj.cards.pricing_service import InvalidPricingParametersError
 from charj.cards.pricing_service import PricingError
@@ -58,9 +60,16 @@ class DashboardView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        cards_data = get_user_cards(self.request.user)
+        cards_data = sorted(
+            get_user_cards(self.request.user),
+            key=lambda card: not card.needs_attention,
+        )
         context["cards_data"] = cards_data
         context["has_cards"] = len(cards_data) > 0
+        context["active_count"] = sum(card.is_active for card in cards_data)
+        context["yearly_cost"] = format_price_display(
+            sum(card.yearly_cost_cents for card in cards_data),
+        )
         logger.info(
             "Dashboard data loaded",
             extra={"card_count": len(cards_data), "has_cards": len(cards_data) > 0},
@@ -71,16 +80,31 @@ class DashboardView(TemplateView):
 dashboard_view = DashboardView.as_view()
 
 
-def create_customer_portal_session_view(request):
-    """Create a Stripe Customer Portal session and redirect to it."""
+def create_customer_portal_session_view(request, subscription_id=None):
+    """Redirect to the Stripe Customer Portal, or to its cancel page for one card."""
+    if (
+        subscription_id
+        and not Subscription.objects.filter(
+            id=subscription_id,
+            customer__subscriber=request.user,
+        ).exists()
+    ):
+        raise Http404
+
     try:
-        # Get or create customer
         customer, _ = Customer.get_or_create(subscriber=request.user)
 
-        # Create Customer Portal session
+        flow_data = None
+        if subscription_id:
+            flow_data = {
+                "type": "subscription_cancel",
+                "subscription_cancel": {"subscription": subscription_id},
+            }
+
         session = stripe.billing_portal.Session.create(
             customer=customer.id,
             return_url=request.build_absolute_uri(reverse("cards:dashboard")),
+            flow_data=flow_data,
         )
 
         logger.info(
