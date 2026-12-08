@@ -106,6 +106,13 @@ class TestAddCardView:
         assert "googletagmanager.com" not in add_card
         assert "posthog.init" not in add_card
 
+    @pytest.mark.parametrize("path", ["/", "/how-it-works/", "/pricing/", "/guides/"])
+    def test_marketing_pages_load_analytics(self, client, path):
+        page = client.get(path).content.decode()
+
+        assert "googletagmanager.com" in page
+        assert "posthog.init" in page
+
     def test_inline_scripts_carry_the_csp_nonce(self, user: User, client):
         client.force_login(user)
 
