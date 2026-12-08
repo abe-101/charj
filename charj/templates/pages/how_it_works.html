@@ -1,0 +1,141 @@
+{% extends "pages/landing_base.html" %}
+
+{% block title %}
+  How Charj Keeps an Unused Credit Card Active | Charj
+{% endblock title %}
+{% block meta_description %}
+  What happens after you add a card to Charj: when it's charged, what shows on your statement, how your card details are kept safe, and what Charj can't do.
+{% endblock meta_description %}
+{% block canonical_url %}
+  https://charj.cc/how-it-works/
+{% endblock canonical_url %}
+{% block og_url %}
+  https://charj.cc/how-it-works/
+{% endblock og_url %}
+{% block og_title %}
+  How Charj keeps an unused credit card active
+{% endblock og_title %}
+{% block og_description %}
+  When cards are charged, what shows on your statement, how card details are kept safe, and what Charj can't do.
+{% endblock og_description %}
+{% block twitter_url %}
+  https://charj.cc/how-it-works/
+{% endblock twitter_url %}
+{% block twitter_title %}
+  How Charj keeps an unused credit card active
+{% endblock twitter_title %}
+{% block twitter_description %}
+  When cards are charged, what shows on your statement, and what Charj can't do.
+{% endblock twitter_description %}
+{% block nav_how_active %}
+  active
+{% endblock nav_how_active %}
+{% block json_ld %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://charj.cc/"
+      }, {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "How it works",
+        "item": "https://charj.cc/how-it-works/"
+      }]
+    }
+  </script>
+{% endblock json_ld %}
+{% block breadcrumb %}
+  <nav aria-label="breadcrumb" class="container mt-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'home' %}">Home</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">How it works</li>
+    </ol>
+  </nav>
+{% endblock breadcrumb %}
+{% block content %}
+  <section class="hero-section section-hero">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8 mx-auto">
+          <h1 class="hero-title">How Charj keeps a card active</h1>
+          <p class="lead mb-0">
+            Charj makes a small purchase on each card you add, on a schedule you choose. To your bank it looks like
+            any other purchase, so the card keeps showing activity.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <h2 class="mb-3">After you add a card</h2>
+          <ol class="mb-5">
+            <li class="mb-2">You pick an amount, from $0.50, and how often to charge it.</li>
+            <li class="mb-2">The first charge happens right away, so the card has fresh activity from day one.</li>
+            <li class="mb-2">Charj charges the same amount again each time your schedule comes around.</li>
+            <li class="mb-2">Each charge posts to your statement like a normal purchase.</li>
+            <li>Your bank's autopay pays the balance, and the cycle repeats.</li>
+          </ol>
+          <h2 class="mb-3">Turn on autopay</h2>
+          <p class="mb-5">
+            A Charj charge is a real purchase, so it adds to your card balance. Set up autopay for the statement
+            balance with your bank before you add a card. Then every charge is paid automatically and never
+            collects interest or a late fee.
+          </p>
+          <h2 class="mb-3">Choosing a schedule</h2>
+          <p>
+            Most banks don't say how long a card can go unused before they close it, and the answer differs from
+            bank to bank. We recommend $1 every six months. That keeps activity well inside a year, and if a charge
+            is ever declined there's time to fix it before the card has gone a full year without a purchase.
+          </p>
+          <p class="mb-5">
+            If your bank has told you it needs more frequent activity, pick a shorter schedule. You can choose any
+            amount from $0.50, charged as often as every day or as rarely as every three years.
+          </p>
+          <h2 class="mb-3">Your card details</h2>
+          <p class="mb-5">
+            You enter your card in a form that Stripe runs on this page. Stripe is a PCI DSS Level 1 certified
+            payment processor, and it keeps the card number. Charj never receives the full number or the security
+            code. It keeps Stripe's record of the card, with details like the brand, last four digits and expiry
+            date, so it can charge the card on schedule and you can tell your cards apart. If your bank asks you to
+            confirm the card, for example with a code, that happens when you add it.
+          </p>
+          <h2 class="mb-3">What Charj can't do</h2>
+          <ul class="mb-5">
+            <li class="mb-2">
+              Charj can't promise a bank won't close a card. Banks can close or change accounts for other reasons,
+              such as a change to the card program or your credit file. Charj removes the most common one: no
+              activity.
+            </li>
+            <li class="mb-2">
+              Charj can't see your balance, statements or credit report, and it doesn't pay your bill. Autopay with
+              your bank does that.
+            </li>
+            <li>Charj doesn't report to credit bureaus. Your bank reports the account, as it always has.</li>
+          </ul>
+          <h2 class="mb-3">Stopping</h2>
+          <p class="mb-0">
+            Stop a card's schedule from your Charj account at any time. Nothing more is charged to that card after
+            you stop. Charges already made aren't refunded.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="cta-section">
+    <div class="container">
+      <h2>Add your first card</h2>
+      <p>It takes a couple of minutes. Stop anytime.</p>
+      <a href="{% url 'account_signup' %}" class="btn btn-secondary btn-lg">Add your first card</a>
+    </div>
+  </section>
+{% endblock content %}

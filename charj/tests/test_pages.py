@@ -7,7 +7,7 @@ from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
 
-LANDING_PAGES = ["home", "pricing", "about"]
+LANDING_PAGES = ["home", "how_it_works", "pricing", "about"]
 
 
 def json_ld_blocks(html):

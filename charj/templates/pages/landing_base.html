@@ -84,6 +84,10 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto">
             <li class="nav-item">
+              <a class="nav-link {% block nav_how_active %}{% endblock nav_how_active %}"
+                 href="{% url 'how_it_works' %}">How it works</a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link {% block nav_pricing_active %}{% endblock nav_pricing_active %}"
                  href="{% url 'pricing' %}">Pricing</a>
             </li>

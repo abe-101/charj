@@ -26,6 +26,13 @@ urlpatterns = [
         name="pricing",
     ),
     path(
+        "how-it-works/",
+        login_not_required(
+            TemplateView.as_view(template_name="pages/how_it_works.html"),
+        ),
+        name="how_it_works",
+    ),
+    path(
         "about/",
         login_not_required(TemplateView.as_view(template_name="pages/about.html")),
         name="about",
