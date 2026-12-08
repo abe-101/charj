@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.http import Http404
 from django.http import HttpRequest
 from django.http import HttpResponseRedirect
 from django.test import RequestFactory
@@ -82,12 +83,19 @@ class TestUserRedirectView:
 
 
 class TestUserDetailView:
-    def test_authenticated(self, user: User, rf: RequestFactory):
+    def test_own_profile(self, user: User, rf: RequestFactory):
         request = rf.get("/fake-url/")
-        request.user = UserFactory()
+        request.user = user
         response = user_detail_view(request, pk=user.pk)
 
         assert response.status_code == HTTPStatus.OK
+
+    def test_other_users_profile_is_not_found(self, user: User, rf: RequestFactory):
+        request = rf.get("/fake-url/")
+        request.user = UserFactory()
+
+        with pytest.raises(Http404):
+            user_detail_view(request, pk=user.pk)
 
     def test_not_authenticated(self, user: User, client):
         response = client.get(reverse("users:detail", kwargs={"pk": user.pk}))
