@@ -736,6 +736,59 @@ class TestGetUserCardsSubscriptions:
         assert cards["2222"].subscription_price_display is None
 
 
+class TestDashboardCardStates:
+    """The dashboard tells customers which cards need them."""
+
+    def test_card_expiring_before_next_charge_needs_attention(self, user: User):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        card = _add_card(customer, "pm_expiring")
+        card.stripe_data["card"].update({"exp_month": 11, "exp_year": 2026})
+        card.save()
+        _subscribe(customer, "pm_expiring", 100, "month", 6)
+
+        [display] = get_user_cards(user)
+
+        assert display.expires_before_next_charge
+        assert display.needs_attention
+
+    def test_card_added_twice_is_flagged(self, user: User):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        for pm_id in ("pm_first", "pm_second"):
+            card = _add_card(customer, pm_id)
+            card.stripe_data["card"]["fingerprint"] = "same-card"
+            card.save()
+            _subscribe(customer, pm_id, 100, "year", 1)
+
+        cards = get_user_cards(user)
+
+        assert all(card.added_more_than_once for card in cards)
+
+    def test_yearly_cost_counts_charges_per_year(self, user: User):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _add_card(customer, "pm_six_months")
+        _subscribe(customer, "pm_six_months", 100, "month", 6)
+
+        [card] = get_user_cards(user)
+
+        assert card.yearly_cost_cents == 200  # noqa: PLR2004
+
+    def test_declined_card_is_listed_first(self, user: User, client):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _add_card(customer, "pm_fine", last4="1111")
+        _subscribe(customer, "pm_fine", 100, "year", 1)
+        _add_card(customer, "pm_declined", last4="2222")
+        declined = _subscribe(customer, "pm_declined", 100, "year", 1)
+        declined.stripe_data["status"] = "past_due"
+        declined.save()
+        client.force_login(user)
+
+        response = client.get(reverse("cards:dashboard"))
+
+        last4s = [card.last4 for card in response.context["cards_data"]]
+        assert last4s == ["2222", "1111"]
+        assert "The last charge was declined" in response.content.decode()
+
+
 class TestStopCharges:
     """Stopping a card's charges opens Stripe's cancel page for that card."""
 

@@ -60,9 +60,16 @@ class DashboardView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        cards_data = get_user_cards(self.request.user)
+        cards_data = sorted(
+            get_user_cards(self.request.user),
+            key=lambda card: not card.needs_attention,
+        )
         context["cards_data"] = cards_data
         context["has_cards"] = len(cards_data) > 0
+        context["active_count"] = sum(card.is_active for card in cards_data)
+        context["yearly_cost"] = format_price_display(
+            sum(card.yearly_cost_cents for card in cards_data),
+        )
         logger.info(
             "Dashboard data loaded",
             extra={"card_count": len(cards_data), "has_cards": len(cards_data) > 0},
