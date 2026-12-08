@@ -9,8 +9,11 @@ from django.http import HttpResponse
 from django.test import RequestFactory
 from djstripe.models import Customer
 from djstripe.models import PaymentMethod
+from djstripe.models import Plan
 from djstripe.models import Price
 from djstripe.models import Product
+from djstripe.models import Subscription
+from djstripe.models import SubscriptionItem
 
 from charj.cards.pricing_service import InvalidPricingParametersError
 from charj.cards.pricing_service import PricingError
@@ -26,6 +29,7 @@ from charj.cards.views import create_customer_portal_session_view
 from charj.cards.views import create_setup_intent_view
 from charj.cards.views import create_subscription_view
 from charj.cards.views import dashboard_view
+from charj.tests.fixtures import stripe_responses as stripe_fixtures
 from charj.users.models import User
 from charj.users.tests.factories import UserFactory
 from config.logging import RequestContextMiddleware
@@ -443,6 +447,94 @@ class TestDashboardViewWithCards:
         card = response.context_data["cards_data"][0]
         assert card.brand == "visa"
         assert card.last4 == "9999"
+
+
+def _add_card(customer, pm_id, last4="4242"):
+    return PaymentMethod.objects.create(
+        id=pm_id,
+        customer=customer,
+        livemode=False,
+        stripe_data={
+            "id": pm_id,
+            "type": "card",
+            "card": {
+                "brand": "visa",
+                "last4": last4,
+                "exp_month": 12,
+                "exp_year": 2030,
+            },
+        },
+    )
+
+
+def _subscribe(customer, pm_id, amount_cents, interval, interval_count):
+    sub_id = f"sub_{pm_id}"
+    product, _ = Product.objects.get_or_create(
+        id="prod_test_123",
+        defaults={"name": "Keep-alive", "livemode": False},
+    )
+    recurring = {"interval": interval, "interval_count": interval_count}
+    price = Price.objects.create(
+        id=f"price_{sub_id}",
+        product=product,
+        active=True,
+        currency="usd",
+        livemode=False,
+        stripe_data={
+            "id": f"price_{sub_id}",
+            "unit_amount": amount_cents,
+            "recurring": recurring,
+        },
+    )
+    plan = Plan.objects.create(id=f"price_{sub_id}", livemode=False)
+    stripe_data = {
+        **stripe_fixtures.SUBSCRIPTION_RESPONSE,
+        "id": sub_id,
+        "default_payment_method": pm_id,
+    }
+    subscription = Subscription.objects.create(
+        id=sub_id,
+        customer=customer,
+        livemode=False,
+        stripe_data=stripe_data,
+    )
+    SubscriptionItem.objects.create(
+        id=f"si_{sub_id}",
+        subscription=subscription,
+        plan=plan,
+        price=price,
+        livemode=False,
+    )
+    return subscription
+
+
+class TestGetUserCardsSubscriptions:
+    """Each card on the dashboard shows the subscription billing it."""
+
+    def test_card_shows_its_subscription_and_price(self, user: User):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _add_card(customer, "pm_monthly")
+        _subscribe(customer, "pm_monthly", 500, "month", 3)
+
+        [card] = get_user_cards(user)
+
+        assert card.subscription_id == "sub_pm_monthly"
+        assert card.subscription_status == "active"
+        assert card.subscription_price_display == "$5 every 3 months"
+
+    def test_each_card_gets_only_its_own_subscription(self, user: User):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _add_card(customer, "pm_yearly", last4="1111")
+        _add_card(customer, "pm_unbilled", last4="2222")
+        _subscribe(customer, "pm_yearly", 100, "year", 1)
+
+        cards = {card.last4: card for card in get_user_cards(user)}
+
+        assert cards["1111"].subscription_id == "sub_pm_yearly"
+        assert cards["1111"].subscription_price_display == "$1/year"
+        assert cards["2222"].subscription_id is None
+        assert cards["2222"].subscription_status is None
+        assert cards["2222"].subscription_price_display is None
 
 
 class TestPricingServiceValidation:
