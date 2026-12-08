@@ -32,7 +32,7 @@ urlpatterns = [
     ),
     path(
         "sitemap.xml",
-        sitemap,
+        login_not_required(sitemap),
         {"sitemaps": sitemaps},
         name="django.contrib.sitemaps.views.sitemap",
     ),
