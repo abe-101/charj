@@ -1,5 +1,6 @@
 # ruff: noqa: E501
 import logging
+from urllib.parse import urlparse
 
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -7,6 +8,7 @@ from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
 
 from .base import *  # noqa: F403
+from .base import CONTENT_SECURITY_POLICY_REPORT_ONLY
 from .base import DATABASES
 from .base import INSTALLED_APPS
 from .base import MIDDLEWARE
@@ -198,6 +200,14 @@ sentry_sdk.init(
     environment=env("SENTRY_ENVIRONMENT", default="production"),
     traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),
 )
+
+# Send Content-Security-Policy violation reports to Sentry
+if SENTRY_DSN:
+    sentry_dsn = urlparse(SENTRY_DSN)
+    CONTENT_SECURITY_POLICY_REPORT_ONLY["DIRECTIVES"]["report-uri"] = [
+        f"https://{sentry_dsn.hostname}/api{sentry_dsn.path}/security/"
+        f"?sentry_key={sentry_dsn.username}",
+    ]
 
 
 # Your stuff...

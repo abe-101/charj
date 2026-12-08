@@ -190,4 +190,5 @@ dependencies = [
     "django-libsass>=0.9",
     "python-json-logger>=4.0.0",
     "posthog==7.5.1",
+    "django-csp==4.0",
 ]

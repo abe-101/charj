@@ -174,7 +174,7 @@
 {% block inline_javascript %}
   {{ pricing_config|json_script:"pricing-config" }}
   <script src="https://js.stripe.com/v3/"></script>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
     // Pricing configuration from backend
     const PRICING_CONFIG = JSON.parse(document.getElementById('pricing-config').textContent);
 

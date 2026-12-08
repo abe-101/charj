@@ -105,6 +105,15 @@ class TestAddCardView:
         assert "googletagmanager.com" not in add_card
         assert "posthog.init" not in add_card
 
+    def test_inline_scripts_carry_the_csp_nonce(self, user: User, client):
+        client.force_login(user)
+
+        response = client.get("/cards/add/")
+
+        policy = response.headers["Content-Security-Policy-Report-Only"]
+        nonce = policy.split("'nonce-")[1].split("'")[0]
+        assert f'<script nonce="{nonce}">' in response.content.decode()
+
     def test_unauthenticated_user_redirected(self, client):
         """Unauthenticated users should be redirected to login."""
         response = client.get("/cards/add/")
