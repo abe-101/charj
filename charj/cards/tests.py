@@ -736,6 +736,51 @@ class TestGetUserCardsSubscriptions:
         assert cards["2222"].subscription_price_display is None
 
 
+class TestStopCharges:
+    """Stopping a card's charges opens Stripe's cancel page for that card."""
+
+    def test_opens_cancel_flow_for_own_subscription(
+        self,
+        user: User,
+        client,
+        mock_stripe_api,
+    ):
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _add_card(customer, "pm_mine")
+        _subscribe(customer, "pm_mine", 100, "year", 1)
+        client.force_login(user)
+
+        response = client.get(reverse("cards:stop_charges", args=["sub_pm_mine"]))
+
+        assert "billing.stripe.com" in response.url
+        [portal_call] = [
+            call
+            for call in mock_stripe_api.calls
+            if "billing_portal/sessions" in call.request.url
+        ]
+        body = portal_call.request.body
+        assert "flow_data[type]=subscription_cancel" in body
+        assert "flow_data[subscription_cancel][subscription]=sub_pm_mine" in body
+
+    def test_another_customers_subscription_is_not_found(
+        self,
+        user: User,
+        client,
+        mock_stripe_api,
+    ):
+        Customer.get_or_create(subscriber=user)
+        client.force_login(user)
+
+        response = client.get(reverse("cards:stop_charges", args=["sub_not_mine"]))
+
+        assert response.status_code == HTTPStatus.NOT_FOUND
+        assert not [
+            call
+            for call in mock_stripe_api.calls
+            if "billing_portal/sessions" in call.request.url
+        ]
+
+
 class TestPricingServiceValidation:
     """Tests for pricing service validation functions."""
 
