@@ -373,6 +373,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = {
             "https://cdnjs.cloudflare.com",
             "https://www.googletagmanager.com",
             "https://m.charj.cc",
+            "https://static.cloudflareinsights.com",
         ],
         "style-src": [SELF, "https://fonts.googleapis.com"],
         "font-src": [SELF, "https://fonts.gstatic.com"],
@@ -390,6 +391,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = {
             "https://*.google-analytics.com",
             "https://*.analytics.google.com",
             "https://www.googletagmanager.com",
+            "https://cloudflareinsights.com",
         ],
         "frame-src": [
             "https://js.stripe.com",
