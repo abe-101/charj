@@ -17,6 +17,8 @@ from charj.cards.pricing_service import get_or_create_price
 from charj.cards.services import get_user_cards
 
 logger = logging.getLogger(__name__)
+
+GENERIC_ADD_CARD_ERROR = "We couldn't add your card. Please try again."
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 THROTTLE_WINDOW_SECONDS = 60 * 60
@@ -297,7 +299,7 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
             )
             _cleanup_payment_method(payment_method_id, request.user.id)
             return JsonResponse({"error": str(e)}, status=400)
-        except PricingError as e:
+        except PricingError:
             logger.exception(
                 "Pricing service error",
                 extra={
@@ -308,10 +310,7 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
                 },
             )
             _cleanup_payment_method(payment_method_id, request.user.id)
-            return JsonResponse(
-                {"error": f"Failed to configure pricing: {e!s}"},
-                status=500,
-            )
+            return JsonResponse({"error": GENERIC_ADD_CARD_ERROR}, status=500)
 
         # Create subscription with dynamic price
         subscription = stripe.Subscription.create(
@@ -353,16 +352,13 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
 
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
-    except stripe.error.StripeError as e:
+    except stripe.error.StripeError:
         logger.exception(
             "Stripe error creating subscription",
             extra={"user_id": request.user.id},
         )
         _cleanup_payment_method(payment_method_id, request.user.id)
-        return JsonResponse(
-            {"error": f"Failed to create subscription: {e!s}"},
-            status=500,
-        )
+        return JsonResponse({"error": GENERIC_ADD_CARD_ERROR}, status=500)
     except Exception:
         logger.exception(
             "Unexpected error creating subscription",
