@@ -1,5 +1,7 @@
 {% extends "pages/landing_base.html" %}
 
+{% load static %}
+
 {% block title %}
   Pricing - Charj Credit Card Keep-Alive Service
 {% endblock title %}
@@ -41,7 +43,7 @@
       "name": "Charj Credit Card Keep-Alive Service",
       "serviceType": "Credit card keep-alive",
       "description": "Automated charges to keep credit cards active and prevent closure due to inactivity.",
-      "image": "https://charj.cc/og-image.png",
+      "image": "https://charj.cc{% static 'images/og-image.png' %}",
       "url": "https://charj.cc/pricing/",
       "provider": {
         "@type": "Organization",

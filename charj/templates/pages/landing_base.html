@@ -30,7 +30,12 @@
           content="{% block og_title %}Charj - Keep Credit Cards Active{% endblock og_title %}" />
     <meta property="og:description"
           content="{% block og_description %}Keep your credit cards active with automated charges. Prevent closures due to inactivity.{% endblock og_description %}" />
-    <meta property="og:image" content="https://charj.cc/og-image.png" />
+    <meta property="og:image"
+          content="https://charj.cc{% static 'images/og-image.png' %}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt"
+          content="Keep your unused credit cards open. A $1.00 Charj charge posted to a card statement." />
     {# Twitter Cards #}
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:site" content="@abe101" />
