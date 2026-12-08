@@ -317,6 +317,7 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
             customer=customer.id,
             items=[{"price": price_id}],
             default_payment_method=payment_method_id,
+            payment_behavior="error_if_incomplete",
             metadata={
                 "user_id": request.user.id,
                 "user_email": request.user.email,
@@ -352,12 +353,14 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
 
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
-    except stripe.error.StripeError:
+    except stripe.error.StripeError as e:
         logger.exception(
             "Stripe error creating subscription",
             extra={"user_id": request.user.id},
         )
         _cleanup_payment_method(payment_method_id, request.user.id)
+        if isinstance(e, stripe.error.CardError):
+            return JsonResponse({"error": e.user_message}, status=402)
         return JsonResponse({"error": GENERIC_ADD_CARD_ERROR}, status=500)
     except Exception:
         logger.exception(

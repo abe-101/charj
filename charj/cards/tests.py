@@ -191,6 +191,31 @@ class TestCreateSubscriptionView:
         ]
         assert keys == [f"subscription-{user.id}-pm_test_123"] * 2
 
+    def test_declined_first_charge_does_not_leave_a_subscription(
+        self,
+        user: User,
+        rf: RequestFactory,
+        settings,
+        mock_stripe_api,
+    ):
+        settings.STRIPE_PRODUCT_ID = "prod_test_123"
+        Customer.get_or_create(subscriber=user)
+
+        request = rf.post(
+            "/fake-url/",
+            data=json.dumps({"payment_method_id": "pm_test_123"}),
+            content_type="application/json",
+        )
+        request.user = user
+        create_subscription_view(request)
+
+        [create_call] = [
+            call
+            for call in mock_stripe_api.calls
+            if call.request.url == "https://api.stripe.com/v1/subscriptions"
+        ]
+        assert "payment_behavior=error_if_incomplete" in create_call.request.body
+
     def test_requires_authentication(self, rf: RequestFactory):
         """Unauthenticated requests should be rejected."""
         request = rf.post(
@@ -268,6 +293,41 @@ class TestCreateSubscriptionView:
 
         assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
         assert json.loads(response.content)["error"] == GENERIC_ADD_CARD_ERROR
+
+    def test_shows_card_decline_reason(
+        self,
+        user: User,
+        rf: RequestFactory,
+        settings,
+        mock_stripe_api,
+    ):
+        settings.STRIPE_PRODUCT_ID = "prod_test_123"
+        Customer.get_or_create(subscriber=user)
+        mock_stripe_api.replace(
+            responses.POST,
+            "https://api.stripe.com/v1/subscriptions",
+            json={
+                "error": {
+                    "type": "card_error",
+                    "code": "card_declined",
+                    "message": "Your card has insufficient funds.",
+                },
+            },
+            status=402,
+        )
+
+        request = rf.post(
+            "/fake-url/",
+            data=json.dumps({"payment_method_id": "pm_test_123"}),
+            content_type="application/json",
+        )
+        request.user = user
+        response = create_subscription_view(request)
+
+        assert response.status_code == HTTPStatus.PAYMENT_REQUIRED
+        assert json.loads(response.content)["error"] == (
+            "Your card has insufficient funds."
+        )
 
     def test_requires_post_method(self, user: User, rf: RequestFactory):
         """GET requests should be rejected."""
