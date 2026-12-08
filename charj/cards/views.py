@@ -128,8 +128,8 @@ class AddCardView(TemplateView):
             "maxAmountCents": max_amount_cents,
             "maxIntervalCount": max_interval_count,
             "defaultAmountCents": 100,
-            "defaultInterval": "year",
-            "defaultIntervalCount": 1,
+            "defaultInterval": "month",
+            "defaultIntervalCount": 6,
         }
         return context
 
