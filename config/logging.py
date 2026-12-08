@@ -78,6 +78,7 @@ class RequestContextMiddleware:
 
         # Get IP address (handle proxy headers)
         x_forwarded_for = request.headers.get("x-forwarded-for")
+        ip: str | None
         if x_forwarded_for:
             ip = x_forwarded_for.split(",")[0].strip()
         else:
