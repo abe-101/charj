@@ -1,0 +1,65 @@
+{% extends "pages/landing_base.html" %}
+
+{% block title %}
+  Guides: Keeping Unused Credit Cards Open | Charj
+{% endblock title %}
+{% block meta_description %}
+  Plain answers about inactive credit cards: how long a card can go unused, what to do if one is closed, how to keep a card active and whether to close one at all.
+{% endblock meta_description %}
+{% block canonical_url %}
+  https://charj.cc/guides/
+{% endblock canonical_url %}
+{% block og_url %}
+  https://charj.cc/guides/
+{% endblock og_url %}
+{% block og_title %}
+  Guides: keeping unused credit cards open
+{% endblock og_title %}
+{% block og_description %}
+  Plain answers about inactive credit cards and how to keep them open.
+{% endblock og_description %}
+{% block twitter_url %}
+  https://charj.cc/guides/
+{% endblock twitter_url %}
+{% block twitter_title %}
+  Guides: keeping unused credit cards open
+{% endblock twitter_title %}
+{% block twitter_description %}
+  Plain answers about inactive credit cards and how to keep them open.
+{% endblock twitter_description %}
+{% block nav_guides_active %}
+  active
+{% endblock nav_guides_active %}
+{% block breadcrumb %}
+  <nav aria-label="breadcrumb" class="container mt-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'home' %}">Home</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Guides</li>
+    </ol>
+  </nav>
+{% endblock breadcrumb %}
+{% block content %}
+  <section class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <h1 class="mb-3">Keeping unused credit cards open</h1>
+          <p class="lead mb-5">
+            Banks close credit cards that go unused, usually without saying how long is too long. These guides explain
+            what happens and what you can do about it.
+          </p>
+          {% for guide in guides %}
+            <div class="border-top py-4">
+              <h2 class="h4">
+                <a href="{% url 'guide-'|add:guide.slug %}">{{ guide.title }}</a>
+              </h2>
+              <p class="mb-0">{{ guide.description }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock content %}

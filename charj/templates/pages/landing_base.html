@@ -91,6 +91,10 @@
               <a class="nav-link {% block nav_pricing_active %}{% endblock nav_pricing_active %}"
                  href="{% url 'pricing' %}">Pricing</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link {% block nav_guides_active %}{% endblock nav_guides_active %}"
+                 href="{% url 'guides' %}">Guides</a>
+            </li>
           </ul>
           <ul class="navbar-nav ms-auto">
             {% if request.user.is_authenticated %}
@@ -128,6 +132,7 @@
           <a href="{% url 'home' %}">Home</a>
           <a href="{% url 'how_it_works' %}">How it works</a>
           <a href="{% url 'pricing' %}">Pricing</a>
+          <a href="{% url 'guides' %}">Guides</a>
           <a href="{% url 'account_login' %}">Sign In</a>
         </div>
         <p>© {% now "Y" %} Charj</p>

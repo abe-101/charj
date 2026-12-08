@@ -9,6 +9,7 @@ from django.views import defaults as default_views
 from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 
+from config.guides import GUIDES
 from config.sitemaps import StaticViewSitemap
 
 sitemaps = {
@@ -33,6 +34,29 @@ urlpatterns = [
         ),
         name="how_it_works",
     ),
+    path(
+        "guides/",
+        login_not_required(
+            TemplateView.as_view(
+                template_name="guides/index.html",
+                extra_context={"guides": GUIDES},
+            ),
+        ),
+        name="guides",
+    ),
+    *[
+        path(
+            f"guides/{guide['slug']}/",
+            login_not_required(
+                TemplateView.as_view(
+                    template_name=f"guides/{guide['slug']}.html",
+                    extra_context={"guide": guide, "guides": GUIDES},
+                ),
+            ),
+            name=f"guide-{guide['slug']}",
+        )
+        for guide in GUIDES
+    ],
     path(
         "about/",
         login_not_required(

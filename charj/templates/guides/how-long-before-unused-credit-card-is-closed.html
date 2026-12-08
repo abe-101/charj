@@ -1,0 +1,52 @@
+{% extends "guides/guide_base.html" %}
+
+{% block article %}
+  <p class="lead">
+    There's no single answer, and that's the problem. No law sets a deadline, and most banks don't publish one. A card
+    can be closed after a year without use, or sooner, and the bank doesn't have to tell you its rule.
+  </p>
+  <h2 class="mt-5 mb-3">What banks say</h2>
+  <p>
+    Cardmember agreements usually say the bank can close your account at any time, for any reason, and leave it at
+    that. When cardholders compare notes, closures after roughly 12 to 24 months without a purchase come up most
+    often. Some people report shorter windows, and the same bank may treat two cards differently. Treat any number
+    you read online, including that one, as a rough guide rather than a promise.
+  </p>
+  <h2 class="mt-5 mb-3">What counts as activity</h2>
+  <p>
+    The safest thing to count is a purchase you make that posts to the account. Other things that appear on a
+    statement, like a payment, an annual fee or interest, may not count as you using the card. If you want the card to
+    look active, make sure a real purchase posts.
+  </p>
+  <h2 class="mt-5 mb-3">How to find your bank's rule</h2>
+  <ul>
+    <li class="mb-2">
+      Search your cardmember agreement for words like "inactive", "inactivity" or "close your account". Most banks
+      post their agreements online.
+    </li>
+    <li class="mb-2">
+      Call the bank and ask how long the card can go without a purchase before it's reviewed for closure. The answer
+      may be "we don't disclose that", which is still useful: it means you shouldn't count on a long window.
+    </li>
+    <li>
+      Read any letter or email that mentions an inactive account. Some banks warn you before closing a card and give
+      you a date to use it by.
+    </li>
+  </ul>
+  <h2 class="mt-5 mb-3">A schedule that stays safe</h2>
+  <p>
+    Since you can't count on knowing the deadline, aim well inside it. A purchase on each card at least every six
+    months keeps every card far from a 12-month mark. It also leaves time to notice and fix a problem: a charge that's
+    declined because the card expired, was replaced after fraud, or was reissued with a new number.
+  </p>
+  <p>
+    Whatever schedule you choose, turn on autopay for the statement balance. A small purchase that's paid
+    automatically never costs more than its price. One that's forgotten can bring interest and a late fee, and a
+    late payment hurts your credit more than an unused card does.
+  </p>
+  <h2 class="mt-5 mb-3">If you've already gone past a year</h2>
+  <p>
+    Use the card now. If the account is still open, a purchase today resets the clock. If it's already closed, see
+    what to do in <a href="{% url 'guide-credit-card-closed-for-inactivity' %}">Credit card closed for inactivity? What to do next</a>.
+  </p>
+{% endblock article %}
