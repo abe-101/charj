@@ -165,20 +165,17 @@ def get_user_cards(user) -> list[CardDisplay]:
                 subscription_status = sub.status
                 subscription_id = sub.id
 
-                # Extract next billing date from current_period_end
-                current_period_end = sub.current_period_end
-                if current_period_end:
-                    # current_period_end is Unix timestamp
-                    next_billing_date = datetime.fromtimestamp(
-                        current_period_end,
-                        tz=UTC,
-                    )
-
                 # Extract price details from subscription items
                 try:
                     sub_items = sub.items.all()
                     if sub_items:
                         first_item = sub_items[0]
+                        period_end = first_item.stripe_data.get("current_period_end")
+                        if period_end:
+                            next_billing_date = datetime.fromtimestamp(
+                                period_end,
+                                tz=UTC,
+                            )
                         price = first_item.price
                         if price:
                             subscription_amount_cents = price.unit_amount
