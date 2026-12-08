@@ -1,3 +1,4 @@
+import json
 import re
 
 import pytest
@@ -7,6 +8,17 @@ from django.urls import reverse
 pytestmark = pytest.mark.django_db
 
 LANDING_PAGES = ["home", "pricing", "about"]
+
+
+def json_ld_blocks(html):
+    return [
+        json.loads(block)
+        for block in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            html,
+            flags=re.DOTALL,
+        )
+    ]
 
 
 @pytest.mark.parametrize("page", LANDING_PAGES)
@@ -21,6 +33,15 @@ def test_share_image_points_at_a_real_file(client, page):
     assert match
     static_path = match.group(1).removeprefix("/static/")
     assert finders.find(static_path)
+
+
+@pytest.mark.parametrize("page", LANDING_PAGES)
+def test_structured_data_names_the_organization_once(client, page):
+    html = client.get(reverse(page)).content.decode()
+
+    blocks = json_ld_blocks(html)
+
+    assert [b["@type"] for b in blocks].count("Organization") == 1
 
 
 def test_sitemap_lists_the_landing_pages(client):
