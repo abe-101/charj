@@ -133,6 +133,19 @@ class TestAddCardView:
         assert response.context_data["pricing_config"]["minAmountCents"] == 50  # noqa: PLR2004
         assert response.context_data["min_amount_dollars"] == 0.50  # noqa: PLR2004
 
+    def test_default_schedule_is_one_dollar_every_six_months(
+        self,
+        user: User,
+        rf: RequestFactory,
+    ):
+        """The marketing pages recommend $1 every six months."""
+        request = rf.get("/fake-url/")
+        request.user = user
+        config = add_card_view(request).context_data["pricing_config"]
+        assert config["defaultAmountCents"] == 100  # noqa: PLR2004
+        assert config["defaultInterval"] == "month"
+        assert config["defaultIntervalCount"] == 6  # noqa: PLR2004
+
 
 class TestCreateSetupIntentView:
     """Tests for the SetupIntent creation API endpoint."""

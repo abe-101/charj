@@ -22,16 +22,27 @@
                 <input type="radio"
                        class="btn-check"
                        name="pricing-preset"
+                       id="preset-6-month"
+                       value="preset"
+                       data-amount="100"
+                       data-interval="month"
+                       data-interval-count="6"
+                       checked />
+                <label class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center"
+                       for="preset-6-month">
+                  <span><strong>$1</strong> every six months</span>
+                  <span class="badge bg-success">Recommended</span>
+                </label>
+                <input type="radio"
+                       class="btn-check"
+                       name="pricing-preset"
                        id="preset-1-year"
                        value="preset"
                        data-amount="100"
                        data-interval="year"
-                       data-interval-count="1"
-                       checked />
-                <label class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center"
-                       for="preset-1-year">
-                  <span><strong>$1</strong> per year</span>
-                  <span class="badge bg-success">Recommended</span>
+                       data-interval-count="1" />
+                <label class="btn btn-outline-primary text-start" for="preset-1-year">
+                  <strong>$1</strong> per year
                 </label>
                 <input type="radio"
                        class="btn-check"
@@ -43,17 +54,6 @@
                        data-interval-count="1" />
                 <label class="btn btn-outline-primary text-start" for="preset-1-month">
                   <strong>$1</strong> per month
-                </label>
-                <input type="radio"
-                       class="btn-check"
-                       name="pricing-preset"
-                       id="preset-5-month"
-                       value="preset"
-                       data-amount="500"
-                       data-interval="month"
-                       data-interval-count="1" />
-                <label class="btn btn-outline-primary text-start" for="preset-5-month">
-                  <strong>$5</strong> per month
                 </label>
                 <input type="radio"
                        class="btn-check"
@@ -113,7 +113,7 @@
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted">Then:</span>
-                <span class="fw-semibold" id="summary-frequency">$1/year</span>
+                <span class="fw-semibold" id="summary-frequency">$1 every 6 months</span>
               </div>
             </div>
             <div class="border-top pt-3 mt-3">
