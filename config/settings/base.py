@@ -354,3 +354,5 @@ STRIPE_ALLOWED_INTERVALS = ["day", "week", "month", "year"]
 STRIPE_MAX_INTERVAL_COUNT = env.int("STRIPE_MAX_INTERVAL_COUNT", default=36)
 # How many times per hour a user can start adding a card / create a subscription
 CARDS_MAX_REQUESTS_PER_HOUR = env.int("CARDS_MAX_REQUESTS_PER_HOUR", default=100)
+# How many cards one account can keep active at once
+CARDS_MAX_ACTIVE_PER_ACCOUNT = env.int("CARDS_MAX_ACTIVE_PER_ACCOUNT", default=50)

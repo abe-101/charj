@@ -127,6 +127,49 @@ class TestCreateSetupIntentView:
         assert "clientSecret" in data
         assert data["clientSecret"].startswith("seti_test_")
 
+    def test_refuses_new_card_at_the_account_limit(
+        self,
+        user: User,
+        rf: RequestFactory,
+        settings,
+        mock_stripe_api,
+    ):
+        settings.CARDS_MAX_ACTIVE_PER_ACCOUNT = 1
+        customer, _ = Customer.get_or_create(subscriber=user)
+        _subscribe(customer, "pm_first", 100, "year", 1)
+
+        request = rf.post("/fake-url/")
+        request.user = user
+        response = create_setup_intent_view(request)
+
+        assert response.status_code == HTTPStatus.BAD_REQUEST
+        assert json.loads(response.content)["error"] == (
+            "You've reached the limit of 1 active cards per account."
+        )
+        assert not [
+            call
+            for call in mock_stripe_api.calls
+            if "setup_intents" in call.request.url
+        ]
+
+    def test_canceled_cards_do_not_count_toward_the_limit(
+        self,
+        user: User,
+        rf: RequestFactory,
+        settings,
+    ):
+        settings.CARDS_MAX_ACTIVE_PER_ACCOUNT = 1
+        customer, _ = Customer.get_or_create(subscriber=user)
+        subscription = _subscribe(customer, "pm_old", 100, "year", 1)
+        subscription.stripe_data = {**subscription.stripe_data, "status": "canceled"}
+        subscription.save()
+
+        request = rf.post("/fake-url/")
+        request.user = user
+        response = create_setup_intent_view(request)
+
+        assert response.status_code == HTTPStatus.OK
+
     def test_requires_authentication(self, rf: RequestFactory):
         """Unauthenticated requests should be rejected."""
         request = rf.post("/fake-url/")

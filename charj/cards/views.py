@@ -149,6 +149,14 @@ def create_setup_intent_view(request):
     try:
         customer, _ = Customer.get_or_create(subscriber=request.user)
 
+        active_cards = customer.subscriptions.exclude(
+            stripe_data__status__in=["canceled", "incomplete_expired"],
+        ).count()
+        if active_cards >= settings.CARDS_MAX_ACTIVE_PER_ACCOUNT:
+            limit = settings.CARDS_MAX_ACTIVE_PER_ACCOUNT
+            message = f"You've reached the limit of {limit} active cards per account."
+            return JsonResponse({"error": message}, status=400)
+
         setup_intent = stripe.SetupIntent.create(
             customer=customer.id,
             payment_method_types=["card"],
