@@ -1,0 +1,132 @@
+{% extends "pages/landing_base.html" %}
+
+{% load static %}
+
+{% block title %}
+  {{ guide.title }} | Charj
+{% endblock title %}
+{% block meta_description %}
+  {{ guide.description }}
+{% endblock meta_description %}
+{% block canonical_url %}
+  https://charj.cc{{ request.path }}
+{% endblock canonical_url %}
+{% block og_type %}
+  article
+{% endblock og_type %}
+{% block og_url %}
+  https://charj.cc{{ request.path }}
+{% endblock og_url %}
+{% block og_title %}
+  {{ guide.title }}
+{% endblock og_title %}
+{% block og_description %}
+  {{ guide.description }}
+{% endblock og_description %}
+{% block twitter_url %}
+  https://charj.cc{{ request.path }}
+{% endblock twitter_url %}
+{% block twitter_title %}
+  {{ guide.title }}
+{% endblock twitter_title %}
+{% block twitter_description %}
+  {{ guide.description }}
+{% endblock twitter_description %}
+{% block nav_guides_active %}
+  active
+{% endblock nav_guides_active %}
+{% block json_ld %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "{{ guide.title|escapejs }}",
+      "description": "{{ guide.description|escapejs }}",
+      "datePublished": "{{ guide.published|date:'Y-m-d' }}",
+      "image": "https://charj.cc{% static 'images/og-image.png' %}",
+      "mainEntityOfPage": "https://charj.cc{{ request.path }}",
+      "author": {
+        "@type": "Organization",
+        "name": "Charj",
+        "url": "https://charj.cc/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Charj",
+        "url": "https://charj.cc/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://charj.cc/"
+      }, {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guides",
+        "item": "https://charj.cc/guides/"
+      }, {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "{{ guide.title|escapejs }}",
+        "item": "https://charj.cc{{ request.path }}"
+      }]
+    }
+  </script>
+{% endblock json_ld %}
+{% block breadcrumb %}
+  <nav aria-label="breadcrumb" class="container mt-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a href="{% url 'home' %}">Home</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="{% url 'guides' %}">Guides</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">{{ guide.title }}</li>
+    </ol>
+  </nav>
+{% endblock breadcrumb %}
+{% block content %}
+  <article class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <h1 class="mb-3">{{ guide.title }}</h1>
+          <p class="text-muted mb-5">
+            <time datetime="{{ guide.published|date:'Y-m-d' }}">{{ guide.published|date:"F j, Y" }}</time>
+          </p>
+          {% block article %}
+          {% endblock article %}
+          <div class="border-top mt-5 pt-4">
+            <h2 class="h4">Keep your other cards from going unused</h2>
+            <p>
+              Charj makes a small charge on each card you add, on a schedule you set, so every card keeps showing
+              activity. We recommend $1 every six months per card.
+            </p>
+            <a href="{% url 'account_signup' %}" class="btn btn-primary">Add your first card</a>
+            <a href="{% url 'how_it_works' %}" class="btn btn-link">How it works</a>
+          </div>
+          <div class="border-top mt-5 pt-4">
+            <h2 class="h5 mb-3">More guides</h2>
+            <ul class="list-unstyled mb-0">
+              {% for other in guides %}
+                {% if other.slug != guide.slug %}
+                  <li class="mb-2">
+                    <a href="{% url 'guide-'|add:other.slug %}">{{ other.title }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+{% endblock content %}

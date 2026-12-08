@@ -6,9 +6,17 @@ import pytest
 from django.contrib.staticfiles import finders
 from django.urls import reverse
 
+from config.guides import GUIDES
+
 pytestmark = pytest.mark.django_db
 
-LANDING_PAGES = ["home", "how_it_works", "pricing"]
+LANDING_PAGES = [
+    "home",
+    "how_it_works",
+    "pricing",
+    "guides",
+    *[f"guide-{guide['slug']}" for guide in GUIDES],
+]
 
 
 def json_ld_blocks(html):
@@ -67,3 +75,20 @@ def test_old_about_page_redirects_permanently(client):
 
     assert response.status_code == HTTPStatus.MOVED_PERMANENTLY
     assert response.url == reverse("how_it_works")
+
+
+@pytest.mark.parametrize("guide", GUIDES, ids=lambda guide: guide["slug"])
+def test_guide_is_described_as_an_article(client, guide):
+    html = client.get(reverse(f"guide-{guide['slug']}")).content.decode()
+
+    article = next(b for b in json_ld_blocks(html) if b["@type"] == "Article")
+
+    assert article["headline"] == guide["title"]
+    assert article["datePublished"] == guide["published"].isoformat()
+
+
+def test_guides_index_links_every_guide(client):
+    html = client.get(reverse("guides")).content.decode()
+
+    for guide in GUIDES:
+        assert f'href="{reverse(f"guide-{guide['slug']}")}"' in html
