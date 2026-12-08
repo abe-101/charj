@@ -326,6 +326,7 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
                 "interval": interval,
                 "interval_count": str(interval_count),
             },
+            idempotency_key=f"subscription-{request.user.id}-{payment_method_id}",
         )
 
         logger.info(

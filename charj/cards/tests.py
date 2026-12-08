@@ -164,6 +164,32 @@ class TestCreateSubscriptionView:
         assert data["success"] is True
         assert "subscription_id" in data
 
+    def test_repeat_submit_reuses_idempotency_key(
+        self,
+        user: User,
+        rf: RequestFactory,
+        settings,
+        mock_stripe_api,
+    ):
+        settings.STRIPE_PRODUCT_ID = "prod_test_123"
+        Customer.get_or_create(subscriber=user)
+
+        for _ in range(2):
+            request = rf.post(
+                "/fake-url/",
+                data=json.dumps({"payment_method_id": "pm_test_123"}),
+                content_type="application/json",
+            )
+            request.user = user
+            create_subscription_view(request)
+
+        keys = [
+            call.request.headers["Idempotency-Key"]
+            for call in mock_stripe_api.calls
+            if call.request.url == "https://api.stripe.com/v1/subscriptions"
+        ]
+        assert keys == [f"subscription-{user.id}-pm_test_123"] * 2
+
     def test_requires_authentication(self, rf: RequestFactory):
         """Unauthenticated requests should be rejected."""
         request = rf.post(
