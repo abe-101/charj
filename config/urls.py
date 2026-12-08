@@ -6,6 +6,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import include
 from django.urls import path
 from django.views import defaults as default_views
+from django.views.generic import RedirectView
 from django.views.generic import TemplateView
 
 from config.sitemaps import StaticViewSitemap
@@ -34,8 +35,9 @@ urlpatterns = [
     ),
     path(
         "about/",
-        login_not_required(TemplateView.as_view(template_name="pages/about.html")),
-        name="about",
+        login_not_required(
+            RedirectView.as_view(pattern_name="how_it_works", permanent=True),
+        ),
     ),
     path(
         "sitemap.xml",

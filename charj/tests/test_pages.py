@@ -1,5 +1,6 @@
 import json
 import re
+from http import HTTPStatus
 
 import pytest
 from django.contrib.staticfiles import finders
@@ -7,7 +8,7 @@ from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
 
-LANDING_PAGES = ["home", "how_it_works", "pricing", "about"]
+LANDING_PAGES = ["home", "how_it_works", "pricing"]
 
 
 def json_ld_blocks(html):
@@ -59,3 +60,10 @@ def test_faq_structured_data_matches_the_visible_questions(client, page):
     visible = re.findall(r"<summary>(.*?)</summary>", html)
 
     assert [q["name"] for q in faq["mainEntity"]] == visible
+
+
+def test_old_about_page_redirects_permanently(client):
+    response = client.get("/about/")
+
+    assert response.status_code == HTTPStatus.MOVED_PERMANENTLY
+    assert response.url == reverse("how_it_works")

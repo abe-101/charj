@@ -91,10 +91,6 @@
               <a class="nav-link {% block nav_pricing_active %}{% endblock nav_pricing_active %}"
                  href="{% url 'pricing' %}">Pricing</a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link {% block nav_about_active %}{% endblock nav_about_active %}"
-                 href="{% url 'about' %}">About</a>
-            </li>
           </ul>
           <ul class="navbar-nav ms-auto">
             {% if request.user.is_authenticated %}
@@ -130,13 +126,11 @@
       <div class="container">
         <div class="footer-links">
           <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'how_it_works' %}">How it works</a>
           <a href="{% url 'pricing' %}">Pricing</a>
-          <a href="{% url 'about' %}">About</a>
           <a href="{% url 'account_login' %}">Sign In</a>
         </div>
-        <p>
-          {% now "Y" %} Charj. Built by <a href="{% url 'about' %}">Abe Hanoka</a>.
-        </p>
+        <p>© {% now "Y" %} Charj</p>
       </div>
     </footer>
     {# JavaScript #}
