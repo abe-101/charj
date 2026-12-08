@@ -8,30 +8,31 @@
 // Combines editorial sophistication with subtle luxury touches
 // ============================================================================
 
-// Brand Colors - Chase Ink Blue + Warm Gold
-$charj-navy: #08244d;            // Primary navy (Chase Ink blue)
-$charj-navy-dark: #061936;       // Darkest navy
-$charj-navy-medium: #0d3564;     // Medium navy
-$charj-navy-light: #14467a;      // Light navy for hovers
-$charj-gold: #d4a574;            // Warm gold accent
-$charj-gold-light: #e4c4a4;      // Light gold
-$charj-gold-dark: #b8895f;       // Dark gold
-$charj-cream: #faf8f5;           // Warm off-white background
-$charj-cream-dark: #f0ebe5;      // Darker cream
+// Brand colors, taken from a card statement: paper, ink, and the green
+// of a posted charge. Amber marks anything that needs the customer.
+$charj-ink: #14181f;
+$charj-ink-dark: #0d1015;
+$charj-ink-medium: #3a4250;
+$charj-ink-light: #2a313d;
+$charj-accent: #1f7a4d;
+$charj-accent-light: #d8ebe0;
+$charj-accent-dark: #17603c;
+$charj-paper: #fbfbf9;
+$charj-paper-dark: #f0f1ec;
 
 // Bootstrap Color Overrides
-$primary: $charj-navy;
-$secondary: $charj-gold;
-$success: #2d6a4f;               // Forest green
-$danger: #c1666b;                // Muted red
-$warning: #d4a574;               // Gold
-$info: #4a7c9e;                  // Soft blue
-$light: $charj-cream;
-$dark: $charj-navy-dark;
+$primary: $charj-ink;
+$secondary: #5b6472;
+$success: $charj-accent;
+$danger: #b42318;
+$warning: #b26a00;
+$info: #3b5b7a;
+$light: $charj-paper;
+$dark: $charj-ink-dark;
 
-// Typography - Distinctive Serif + Clean Sans-Serif
-$font-family-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-$font-family-base: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+// Typography: one sans family, weight carries the hierarchy
+$font-family-display: 'Public Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+$font-family-base: 'Public Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 $font-family-monospace: 'SF Mono', 'Monaco', 'Courier New', monospace;
 $font-size-base: 1.0625rem;      // 17px - slightly larger for readability
 $line-height-base: 1.65;         // Generous line height
@@ -46,9 +47,9 @@ $h6-font-size: 1.0625rem;        // 17px
 
 // Headings use display font
 $headings-font-family: $font-family-display;
-$headings-font-weight: 600;
+$headings-font-weight: 700;
 $headings-line-height: 1.2;
-$headings-color: $charj-navy;  // Use primary navy instead of black
+$headings-color: $charj-ink;  // Use primary navy instead of black
 
 // Spacing - Generous breathing room
 $spacer: 1rem;
@@ -72,9 +73,9 @@ $border-radius-xxl: 1.5rem;
 
 // Card customization - Elegant shadows
 $card-border-radius: $border-radius-lg;
-$card-border-color: rgba($charj-navy, 0.08);
+$card-border-color: rgba($charj-ink, 0.08);
 $card-border-width: 1px;
-$card-box-shadow: 0 2px 8px rgba($charj-navy-dark, 0.06);
+$card-box-shadow: 0 2px 8px rgba($charj-ink-dark, 0.06);
 $card-cap-bg: transparent;
 
 // Badge customization
@@ -93,8 +94,8 @@ $btn-padding-y-lg: 1rem;
 $btn-padding-x-lg: 2rem;
 
 // Body
-$body-bg: $charj-cream;
-$body-color: #3d5a80;  // Softer navy-gray for body text
+$body-bg: $charj-paper;
+$body-color: $charj-ink-light;
 
 // Import Bootstrap SCSS
 @import "../vendor/bootstrap/scss/bootstrap";
@@ -103,36 +104,6 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 // CUSTOM COMPONENT STYLES
 // ============================================================================
 
-// Subtle text animation
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 // ============================================================================
 // LANDING PAGE STYLES
 // ============================================================================
@@ -140,48 +111,27 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 .landing-page {
   // Hero Section
   .hero-section {
-    min-height: 90vh;
-    display: flex;
-    align-items: center;
-    background: linear-gradient(135deg, $charj-cream 0%, $charj-cream-dark 100%);
+    padding: 5rem 0 4rem;
+    background: $charj-paper;
     position: relative;
-    overflow: hidden;
-
-    // Subtle background pattern
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      opacity: 0.03;
-      background-image:
-        radial-gradient(circle at 25% 25%, $charj-navy 2px, transparent 2px),
-        radial-gradient(circle at 75% 75%, $charj-gold 2px, transparent 2px);
-      background-size: 50px 50px;
-      z-index: 0; // Ensure pattern is behind content
-      pointer-events: none; // Prevent pattern from blocking interactions
-    }
 
     .hero-content {
       position: relative;
       z-index: 1;
-      animation: fadeInUp 0.8s ease-out;
     }
 
     .hero-title {
       font-size: clamp(2.5rem, 6vw, 4.5rem);
       font-family: $font-family-display;
-      font-weight: 600;
-      color: $charj-navy;  // Primary Chase Ink blue
-      line-height: 1.1;
+      font-weight: 800;
+      color: $charj-ink;
+      line-height: 1.05;
       margin-bottom: 1.5rem;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.035em;
 
       // Gold accent on key word
       .accent {
-        color: $charj-gold-dark;
+        color: $charj-accent-dark;
         position: relative;
         display: inline-block;
 
@@ -192,7 +142,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
           left: 0;
           right: 0;
           height: 0.15em;
-          background: linear-gradient(90deg, $charj-gold-light, $charj-gold);
+          background: linear-gradient(90deg, $charj-accent-light, $charj-accent);
           opacity: 0.4;
         }
       }
@@ -200,7 +150,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
     .hero-subtitle {
       font-size: clamp(1.125rem, 2.5vw, 1.5rem);
-      color: $charj-navy-medium;
+      color: $charj-ink-medium;
       margin-bottom: 0.75rem;
       line-height: 1.6;
 
@@ -220,26 +170,23 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
         transition: all 0.3s ease;
 
         &.btn-primary {
-          background: $charj-navy;
-          border-color: $charj-navy;
-          box-shadow: 0 4px 14px rgba($charj-navy, 0.3);
+          background: $charj-ink;
+          border-color: $charj-ink;
 
           &:hover {
-            background: $charj-navy-light;
-            border-color: $charj-navy-light;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba($charj-navy, 0.4);
+            background: $charj-ink-light;
+            border-color: $charj-ink-light;
           }
         }
 
         &.btn-outline-secondary {
-          color: $charj-gold-dark;
-          border-color: $charj-gold;
+          color: $charj-accent-dark;
+          border-color: $charj-accent;
           border-width: 2px;
 
           &:hover {
-            background: $charj-gold;
-            border-color: $charj-gold;
+            background: $charj-accent;
+            border-color: $charj-accent;
             color: white;
           }
         }
@@ -255,9 +202,9 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     padding: 0.5rem 1rem;
     background: white;
     border-radius: $border-radius;
-    box-shadow: 0 2px 8px rgba($charj-navy, 0.08);
+    box-shadow: 0 2px 8px rgba($charj-ink, 0.08);
     font-size: 0.9375rem;
-    color: $charj-navy-medium;
+    color: $charj-ink-medium;
     margin-top: 2rem;
 
     .badge-icon {
@@ -269,12 +216,16 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   section {
     padding: 5rem 0;
 
+    &.hero-section + section:not(.bg-light) {
+      padding-top: 0;
+    }
+
     &.bg-light {
       background: white !important;
     }
 
     &.bg-navy {
-      background: $charj-navy;
+      background: $charj-ink;
       color: white;
 
       h2, h3, h4, h5, h6 {
@@ -293,7 +244,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: $charj-gold-dark;
+      color: $charj-accent-dark;
       margin-bottom: 1rem;
     }
 
@@ -304,7 +255,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
     .section-description {
       font-size: 1.125rem;
-      color: $charj-navy-medium;
+      color: $charj-ink-medium;
       max-width: 700px;
       margin: 0 auto;
     }
@@ -315,20 +266,19 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     height: 100%;
     padding: 2.5rem;
     background: white;
-    border: 1px solid rgba($charj-navy, 0.08);
+    border: 1px solid rgba($charj-ink, 0.08);
     border-radius: $border-radius-xl;
     transition: all 0.3s ease;
 
     &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba($charj-navy, 0.12);
-      border-color: $charj-gold-light;
+      box-shadow: 0 12px 32px rgba($charj-ink, 0.12);
+      border-color: $charj-accent-light;
     }
 
     .feature-icon {
       width: 64px;
       height: 64px;
-      background: linear-gradient(135deg, $charj-gold-light, $charj-gold);
+      background: linear-gradient(135deg, $charj-accent-light, $charj-accent);
       border-radius: $border-radius-lg;
       display: flex;
       align-items: center;
@@ -343,7 +293,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     }
 
     p {
-      color: $charj-navy-medium;
+      color: $charj-ink-medium;
       margin: 0;
     }
   }
@@ -354,7 +304,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     padding: 2rem;
     background: white;
     border-radius: $border-radius-lg;
-    border: 1px solid rgba($charj-navy, 0.08);
+    border: 1px solid rgba($charj-ink, 0.08);
     height: 100%;
 
     .step-number {
@@ -363,7 +313,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
       left: 2rem;
       width: 2.5rem;
       height: 2.5rem;
-      background: $charj-gold;
+      background: $charj-accent;
       color: white;
       border-radius: 50%;
       display: flex;
@@ -371,7 +321,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
       justify-content: center;
       font-weight: 700;
       font-size: 1.125rem;
-      box-shadow: 0 4px 12px rgba($charj-gold, 0.3);
+      box-shadow: 0 4px 12px rgba($charj-accent, 0.3);
     }
 
     h3 {
@@ -381,7 +331,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     }
 
     p {
-      color: $charj-navy-medium;
+      color: $charj-ink-medium;
       margin: 0;
     }
   }
@@ -392,21 +342,21 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     margin: 0 auto;
     padding: 3rem;
     background: white;
-    border: 2px solid $charj-gold;
+    border: 2px solid $charj-accent;
     border-radius: $border-radius-xxl;
-    box-shadow: 0 16px 48px rgba($charj-navy, 0.12);
+    box-shadow: 0 16px 48px rgba($charj-ink, 0.12);
 
     .price-tag {
       text-align: center;
       margin-bottom: 2rem;
       padding-bottom: 2rem;
-      border-bottom: 1px solid rgba($charj-navy, 0.1);
+      border-bottom: 1px solid rgba($charj-ink, 0.1);
 
       .price {
         font-size: 4.5rem;
         font-weight: 700;
         font-family: $font-family-display;
-        color: $charj-navy;
+        color: $charj-ink;
         line-height: 1;
         margin-bottom: 0.5rem;
 
@@ -418,12 +368,12 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
       .price-period {
         font-size: 1.125rem;
-        color: $charj-navy-medium;
+        color: $charj-ink-medium;
       }
 
       .price-description {
         margin-top: 1rem;
-        color: $charj-navy-medium;
+        color: $charj-ink-medium;
       }
     }
 
@@ -437,7 +387,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
-        border-bottom: 1px solid rgba($charj-navy, 0.08);
+        border-bottom: 1px solid rgba($charj-ink, 0.08);
 
         &:last-child {
           border-bottom: none;
@@ -445,7 +395,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
         &::before {
           content: '✓';
-          color: $charj-gold-dark;
+          color: $charj-accent-dark;
           font-weight: 700;
           font-size: 1.25rem;
           flex-shrink: 0;
@@ -458,7 +408,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   .faq-item {
     margin-bottom: 1rem;
     background: white;
-    border: 1px solid rgba($charj-navy, 0.08);
+    border: 1px solid rgba($charj-ink, 0.08);
     border-radius: $border-radius-lg;
     overflow: hidden;
 
@@ -467,7 +417,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
         padding: 1.5rem;
         font-weight: 600;
         font-size: 1.125rem;
-        color: $charj-navy;
+        color: $charj-ink;
         cursor: pointer;
         list-style: none;
         display: flex;
@@ -476,13 +426,13 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
         transition: background 0.2s ease;
 
         &:hover {
-          background: rgba($charj-gold, 0.05);
+          background: rgba($charj-accent, 0.05);
         }
 
         &::after {
           content: '+';
           font-size: 1.5rem;
-          color: $charj-gold;
+          color: $charj-accent;
           font-weight: 400;
           transition: transform 0.2s ease;
         }
@@ -494,7 +444,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
       .faq-answer {
         padding: 0 1.5rem 1.5rem 1.5rem;
-        color: $charj-navy-medium;
+        color: $charj-ink-medium;
         line-height: 1.7;
       }
     }
@@ -509,21 +459,21 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
       font-size: 3.5rem;
       font-weight: 700;
       font-family: $font-family-display;
-      color: $charj-gold;
+      color: $charj-accent;
       line-height: 1;
       margin-bottom: 0.5rem;
     }
 
     .stat-label {
       font-size: 1.125rem;
-      color: $charj-navy-medium;
+      color: $charj-ink-medium;
     }
   }
 
   // CTA Section
   .cta-section {
     padding: 5rem 0;
-    background: $charj-navy;
+    background: $charj-ink;
     color: white;
     text-align: center;
 
@@ -543,14 +493,13 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
     .btn {
       &.btn-secondary {
-        background: $charj-gold;
-        border-color: $charj-gold;
-        color: $charj-navy-dark;
+        background: $charj-accent;
+        border-color: $charj-accent;
+        color: $charj-ink-dark;
 
         &:hover {
-          background: $charj-gold-light;
-          border-color: $charj-gold-light;
-          transform: translateY(-2px);
+          background: $charj-accent-light;
+          border-color: $charj-accent-light;
         }
       }
     }
@@ -558,7 +507,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
   // Footer
   footer {
-    background: $charj-navy-dark;
+    background: $charj-ink-dark;
     color: rgba(white, 0.8);
     padding: 3rem 0 2rem;
     text-align: center;
@@ -569,7 +518,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
       transition: color 0.2s ease;
 
       &:hover {
-        color: $charj-gold-light;
+        color: $charj-accent-light;
       }
     }
 
@@ -589,9 +538,9 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 
 .navbar {
   background: white !important;
-  border-bottom: 1px solid rgba($charj-navy, 0.08);
+  border-bottom: 1px solid rgba($charj-ink, 0.08);
   padding: 1rem 0;
-  box-shadow: 0 2px 8px rgba($charj-navy, 0.04);
+  box-shadow: 0 2px 8px rgba($charj-ink, 0.04);
   position: relative;
   z-index: 1030;
 
@@ -599,27 +548,27 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
     font-family: $font-family-display;
     font-weight: 600;
     font-size: 1.5rem;
-    color: $charj-navy !important;
+    color: $charj-ink !important;
     letter-spacing: -0.02em;
     transition: color 0.2s ease;
 
     &:hover {
-      color: $charj-gold-dark !important;
+      color: $charj-accent-dark !important;
     }
   }
 
   .nav-link {
     font-weight: 500;
-    color: $charj-navy-medium !important;
+    color: $charj-ink-medium !important;
     padding: 0.5rem 1rem !important;
     transition: color 0.2s ease;
 
     &:hover {
-      color: $charj-gold-dark !important;
+      color: $charj-accent-dark !important;
     }
 
     &.active {
-      color: $charj-navy !important;
+      color: $charj-ink !important;
     }
   }
 }
@@ -637,7 +586,7 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   height: 38px;
   border-radius: $border-radius;
   background: white;
-  border: 1px solid rgba($charj-navy, 0.1);
+  border: 1px solid rgba($charj-ink, 0.1);
   padding: 0.25rem;
 
   img {
@@ -650,19 +599,14 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
 // Card List Item
 .card-list-item {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 0;
   padding: 1.25rem;
-  border: 1px solid rgba($charj-navy, 0.1);
+  border: 1px solid rgba($charj-ink, 0.1);
   border-radius: $card-border-radius;
   margin-bottom: 1rem;
   background: white;
-  transition: all 0.3s ease;
-
-  &:hover {
-    box-shadow: 0 4px 16px rgba($charj-navy, 0.1);
-    border-color: $charj-gold-light;
-    transform: translateY(-2px);
-  }
 }
 
 // Card Information Display
@@ -678,6 +622,11 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
+
+  @include media-breakpoint-down(sm) {
+    width: 100%;
+    padding-left: calc(60px + 1rem);
+  }
 }
 
 // Stripe Elements Styling
@@ -703,17 +652,17 @@ $body-color: #3d5a80;  // Softer navy-gray for body text
   font-size: 6rem;
   font-family: $font-family-display;
   font-weight: 700;
-  color: $charj-gold;
+  color: $charj-accent;
   line-height: 1;
 }
 
 .error-title {
   font-family: $font-family-display;
-  color: $charj-navy;
+  color: $charj-ink;
 }
 
 .error-description {
-  color: $charj-navy-medium;
+  color: $charj-ink-medium;
 }
 
 // Responsive Typography
