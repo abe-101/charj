@@ -1,18 +1,23 @@
 import json
 import logging
+from datetime import UTC
+from datetime import datetime
 
 import stripe
 from django.conf import settings
+from django.contrib import messages
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.dateformat import format as format_date
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from djstripe.models import Customer
 
 from charj.cards.pricing_service import InvalidPricingParametersError
 from charj.cards.pricing_service import PricingError
+from charj.cards.pricing_service import format_price_display
 from charj.cards.pricing_service import get_or_create_price
 from charj.cards.services import get_user_cards
 
@@ -225,7 +230,7 @@ def _cleanup_payment_method(payment_method_id: str | None, user_id: int) -> None
 
 
 @require_POST
-def create_subscription_view(request):  # noqa: PLR0911, C901
+def create_subscription_view(request):  # noqa: PLR0911, PLR0912, C901
     """Create subscription with custom pricing after payment method is confirmed."""
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required"}, status=401)
@@ -350,6 +355,17 @@ def create_subscription_view(request):  # noqa: PLR0911, C901
                 "interval_count": interval_count,
             },
         )
+
+        confirmation = (
+            f"Card added. We charged {format_price_display(amount_cents)} today."
+        )
+        period_end = subscription["items"]["data"][0].get("current_period_end")
+        if period_end:
+            next_charge = datetime.fromtimestamp(period_end, tz=UTC)
+            confirmation += (
+                f" The next charge is on {format_date(next_charge, 'F j, Y')}."
+            )
+        messages.success(request, confirmation, fail_silently=True)
 
         return JsonResponse(
             {

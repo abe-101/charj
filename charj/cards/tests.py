@@ -9,6 +9,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.http import HttpResponse
 from django.test import RequestFactory
+from django.urls import reverse
 from djstripe.models import Customer
 from djstripe.models import PaymentMethod
 from djstripe.models import Plan
@@ -246,6 +247,31 @@ class TestCreateSubscriptionView:
         data = json.loads(response.content)
         assert data["success"] is True
         assert "subscription_id" in data
+
+    def test_dashboard_confirms_the_new_card(self, client, user: User, settings):
+        """After adding a card, the dashboard says what was charged and when next."""
+        settings.STRIPE_PRODUCT_ID = "prod_test_123"
+        Customer.get_or_create(subscriber=user)
+        client.force_login(user)
+
+        client.post(
+            reverse("cards:create_subscription"),
+            data=json.dumps(
+                {
+                    "payment_method_id": "pm_test_123",
+                    "amount_cents": 100,
+                    "interval": "month",
+                    "interval_count": 6,
+                },
+            ),
+            content_type="application/json",
+        )
+        response = client.get(reverse("cards:dashboard"))
+
+        assert (
+            "Card added. We charged $1 today. The next charge is on December 24, 2026."
+            in response.content.decode()
+        )
 
     def test_repeat_submit_reuses_idempotency_key(
         self,
@@ -772,6 +798,13 @@ class TestPricingServiceValidation:
             validate_pricing_parameters(100, "year", 37)
         assert "cannot exceed 36" in str(exc_info.value)
 
+    def test_validate_pricing_parameters_more_than_three_years(self):
+        """Stripe rejects yearly prices more than three years apart."""
+        validate_pricing_parameters(100, "year", 3)
+        with pytest.raises(InvalidPricingParametersError) as exc_info:
+            validate_pricing_parameters(100, "year", 4)
+        assert "three years" in str(exc_info.value)
+
 
 class TestPricingServiceLookupKey:
     """Tests for lookup key generation."""
@@ -1251,7 +1284,7 @@ class TestPricingServiceTieredLookup:
         settings.STRIPE_PRODUCT_ID = "prod_test_123"
         settings.STRIPE_MAX_INTERVAL_COUNT = 36
         # Should not raise
-        price_id = get_or_create_price(100, "year", 36)
+        price_id = get_or_create_price(100, "month", 36)
         assert price_id is not None
 
 

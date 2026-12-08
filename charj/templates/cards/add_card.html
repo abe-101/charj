@@ -6,70 +6,63 @@
   Add Card
 {% endblock title %}
 {% block content %}
-  <div class="container mt-4">
+  <div class="container mt-4 mb-5">
     <div class="row justify-content-center">
-      <div class="col-md-6 col-lg-5">
-        <h2 class="mb-4">Add Credit Card</h2>
-        <!-- Pricing Selection -->
-        <div class="card border-0 shadow-sm mb-4">
-          <div class="card-body p-4">
-            <h6 class="text-muted mb-3">Choose Your Charge Amount & Frequency</h6>
-            <!-- Preset Options -->
-            <div class="preset-options mb-3">
-              <div class="btn-group-vertical w-100"
-                   role="group"
-                   aria-label="Preset pricing options">
-                <input type="radio"
-                       class="btn-check"
-                       name="pricing-preset"
-                       id="preset-6-month"
-                       value="preset"
-                       data-amount="100"
-                       data-interval="month"
-                       data-interval-count="6"
-                       checked />
-                <label class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center"
-                       for="preset-6-month">
-                  <span><strong>$1</strong> every six months</span>
-                  <span class="badge bg-success">Recommended</span>
-                </label>
-                <input type="radio"
-                       class="btn-check"
-                       name="pricing-preset"
-                       id="preset-1-year"
-                       value="preset"
-                       data-amount="100"
-                       data-interval="year"
-                       data-interval-count="1" />
-                <label class="btn btn-outline-primary text-start" for="preset-1-year">
-                  <strong>$1</strong> per year
-                </label>
-                <input type="radio"
-                       class="btn-check"
-                       name="pricing-preset"
-                       id="preset-1-month"
-                       value="preset"
-                       data-amount="100"
-                       data-interval="month"
-                       data-interval-count="1" />
-                <label class="btn btn-outline-primary text-start" for="preset-1-month">
-                  <strong>$1</strong> per month
-                </label>
-                <input type="radio"
-                       class="btn-check"
-                       name="pricing-preset"
-                       id="preset-custom"
-                       value="custom" />
-                <label class="btn btn-outline-secondary text-start" for="preset-custom">
-                  <strong>Custom amount...</strong>
-                </label>
-              </div>
+      <div class="col-md-8 col-lg-6">
+        <h1 class="h2 mb-2">Add a card</h1>
+        <p class="text-muted mb-4">
+          Charj will charge this card a small amount on the schedule you pick, so it keeps showing activity.
+        </p>
+        <form id="payment-form">
+          {% csrf_token %}
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3">How often should we charge it?</legend>
+            <div class="btn-group-vertical w-100"
+                 role="group"
+                 aria-label="Charge schedule">
+              <input type="radio"
+                     class="btn-check"
+                     name="pricing-preset"
+                     id="preset-6-month"
+                     value="preset"
+                     data-amount="100"
+                     data-interval="month"
+                     data-interval-count="6"
+                     checked />
+              <label class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center"
+                     for="preset-6-month">
+                <span>$1 every six months</span>
+                <span class="badge bg-success">Recommended</span>
+              </label>
+              <input type="radio"
+                     class="btn-check"
+                     name="pricing-preset"
+                     id="preset-1-year"
+                     value="preset"
+                     data-amount="100"
+                     data-interval="year"
+                     data-interval-count="1" />
+              <label class="btn btn-outline-primary text-start" for="preset-1-year">$1 once a year</label>
+              <input type="radio"
+                     class="btn-check"
+                     name="pricing-preset"
+                     id="preset-1-month"
+                     value="preset"
+                     data-amount="100"
+                     data-interval="month"
+                     data-interval-count="1" />
+              <label class="btn btn-outline-primary text-start" for="preset-1-month">$1 every month</label>
+              <input type="radio"
+                     class="btn-check"
+                     name="pricing-preset"
+                     id="preset-custom"
+                     value="custom" />
+              <label class="btn btn-outline-primary text-start" for="preset-custom">A different amount or schedule</label>
             </div>
-            <!-- Custom Pricing Controls (hidden by default) -->
-            <div id="custom-pricing-controls" class="d-none">
-              <div class="row g-2 mb-3">
+            <div id="custom-pricing-controls" class="d-none mt-3">
+              <div class="row g-2">
                 <div class="col-5">
-                  <label for="custom-amount" class="form-label small">Amount</label>
+                  <label for="custom-amount" class="form-label small">Charge</label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
                     <input type="number"
@@ -78,95 +71,69 @@
                            min="{{ min_amount_dollars }}"
                            max="1000"
                            step="0.01"
-                           value="1.00"
-                           placeholder="1.00" />
+                           value="1.00" />
                   </div>
                 </div>
-                <div class="col-4">
-                  <label for="custom-interval" class="form-label small">Every</label>
-                  <select class="form-select" id="custom-interval">
-                    <option value="day">Day</option>
-                    <option value="week">Week</option>
-                    <option value="month">Month</option>
-                    <option value="year" selected>Year</option>
-                  </select>
-                </div>
                 <div class="col-3">
-                  <label for="custom-interval-count" class="form-label small">Count</label>
+                  <label for="custom-interval-count" class="form-label small">every</label>
                   <input type="number"
                          class="form-control"
                          id="custom-interval-count"
                          min="1"
-                         max="36"
-                         value="1" />
+                         max="{{ max_interval_count }}"
+                         value="6" />
+                </div>
+                <div class="col-4">
+                  <label for="custom-interval" class="form-label small invisible">Unit</label>
+                  <select class="form-select" id="custom-interval" aria-label="Unit">
+                    <option value="day">days</option>
+                    <option value="week">weeks</option>
+                    <option value="month" selected>months</option>
+                    <option value="year">years</option>
+                  </select>
                 </div>
               </div>
-              <div class="small text-muted">
-                Min: ${{ min_amount_dollars|floatformat:2 }} | Max: $1,000 | Intervals: 1-{{ max_interval_count }}
-              </div>
+              <p class="small text-muted mt-2 mb-0">
+                Any amount from ${{ min_amount_dollars|floatformat:2 }} to $1,000, at most every three years.
+              </p>
             </div>
-            <!-- Dynamic Pricing Summary -->
-            <div class="border-top pt-3 mt-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted">Charged today:</span>
-                <span class="h5 mb-0 fw-bold" id="summary-amount">$1</span>
-              </div>
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="text-muted">Then:</span>
-                <span class="fw-semibold" id="summary-frequency">$1 every 6 months</span>
-              </div>
-            </div>
-            <div class="border-top pt-3 mt-3">
-              <div class="small text-muted">
-                <div class="mb-1">✓ Cancel anytime - no future charges</div>
-                <div class="mb-1">✓ Each card gets its own subscription</div>
-                <div>✓ Keeps your card active and prevents closure</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Card Form -->
-        <div id="card-errors" class="alert alert-danger d-none mb-3" role="alert"></div>
-        <div id="card-success"
-             class="alert alert-success d-none mb-3"
-             role="alert"></div>
-        <form id="payment-form">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label for="card-element" class="form-label fw-semibold">Card details</label>
-            <div id="card-element" class="form-control">
-              <!-- Stripe Elements will be inserted here -->
+          </fieldset>
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3">Card</legend>
+            <div id="card-element" class="form-control"></div>
+            <p class="small text-muted mt-2 mb-0">Your card number goes straight to Stripe. Charj never sees it.</p>
+          </fieldset>
+          <dl class="row border rounded py-3 mx-0 mb-4">
+            <dt class="col-6 fw-normal text-muted">Today</dt>
+            <dd class="col-6 text-end fw-semibold mb-1" id="summary-amount">
+              $1
+            </dd>
+            <dt class="col-6 fw-normal text-muted">Then</dt>
+            <dd class="col-6 text-end fw-semibold mb-0" id="summary-frequency">
+              $1 every 6 months
+            </dd>
+          </dl>
+          <div class="form-check mb-4">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="autopay-confirm"
+                   aria-describedby="autopay-help"
+                   required />
+            <label class="form-check-label" for="autopay-confirm">Autopay is on for this card's statement balance</label>
+            <div id="autopay-help" class="form-text">
+              Each charge is a real purchase. Autopay pays it off, so it never collects interest or a late fee.
             </div>
           </div>
-          <button id="submit-button"
-                  class="btn btn-primary btn-lg w-100 mb-3"
-                  type="submit">
-            <span id="button-text">Pay $1 & Add Card</span>
+          <div id="card-errors" class="alert alert-danger d-none" role="alert"></div>
+          <button id="submit-button" class="btn btn-primary btn-lg w-100" type="submit">
+            <span id="button-text">Add card and charge $1 today</span>
             <span id="spinner"
                   class="spinner-border spinner-border-sm d-none ms-2"
                   role="status"
                   aria-hidden="true"></span>
           </button>
+          <p class="small text-muted text-center mt-3 mb-0">You can stop this card's charges anytime.</p>
         </form>
-        <!-- Trust Indicators -->
-        <div class="text-center">
-          <div class="small text-muted">
-            <span class="me-2">🔒 Secured by Stripe</span>
-            <span>• PCI Compliant</span>
-          </div>
-          <div class="small text-muted mt-1">Your card details are handled securely</div>
-        </div>
-        <!-- Auto-pay Recommendation -->
-        <div class="alert alert-light border mt-4 mb-0">
-          <div class="small">
-            <strong class="text-body">💡 Pro tip:</strong>
-            <span class="text-muted">
-              Set up auto-pay on your card to avoid late fees.
-              <br />
-              Set it and forget it.
-            </span>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -251,7 +218,7 @@
 
       document.getElementById('summary-amount').textContent = amountDisplay;
       document.getElementById('summary-frequency').textContent = frequencyDisplay;
-      document.getElementById('button-text').textContent = 'Pay ' + amountDisplay + ' & Add Card';
+      document.getElementById('button-text').textContent = 'Add card and charge ' + amountDisplay + ' today';
     }
 
     // Handle preset selection
@@ -315,30 +282,6 @@
       }
     });
 
-    // Calculate next charge date
-    function calculateNextChargeDate(interval, intervalCount) {
-      const nextDate = new Date();
-      switch (interval) {
-        case 'day':
-          nextDate.setDate(nextDate.getDate() + intervalCount);
-          break;
-        case 'week':
-          nextDate.setDate(nextDate.getDate() + (7 * intervalCount));
-          break;
-        case 'month':
-          nextDate.setMonth(nextDate.getMonth() + intervalCount);
-          break;
-        case 'year':
-          nextDate.setFullYear(nextDate.getFullYear() + intervalCount);
-          break;
-      }
-      return nextDate.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-    }
-
     document.getElementById('payment-form').addEventListener('submit', async function(event) {
       event.preventDefault();
       setLoading(true);
@@ -394,16 +337,7 @@
           throw new Error(errorData.error || 'Failed to create subscription');
         }
 
-        // Success! Show message with charge details
-        const amountDisplay = formatCurrency(currentPricing.amountCents);
-        const nextChargeDate = calculateNextChargeDate(currentPricing.interval, currentPricing.intervalCount);
-        showSuccess(
-          'Card added successfully! You\'ve been charged ' + amountDisplay + ' today. Next charge: ' + nextChargeDate + '. Redirecting...'
-        );
-
-        setTimeout(() => {
-          window.location.href = '{% url "cards:dashboard" %}';
-        }, 3000);
+        window.location.href = '{% url "cards:dashboard" %}';
 
       } catch (error) {
         console.error('Error:', error);
@@ -418,7 +352,7 @@
 
       submitButton.disabled = isLoading;
       if (isLoading) {
-        document.getElementById('button-text').textContent = 'Processing...';
+        document.getElementById('button-text').textContent = 'Adding your card…';
         spinner.classList.remove('d-none');
       } else {
         updatePricingSummary(); // Reset button text
@@ -428,23 +362,9 @@
 
     function showError(message) {
       const errorDiv = document.getElementById('card-errors');
-      const successDiv = document.getElementById('card-success');
-      successDiv.classList.add('d-none');
       errorDiv.textContent = message;
       errorDiv.classList.remove('d-none');
       errorDiv.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest'
-      });
-    }
-
-    function showSuccess(message) {
-      const errorDiv = document.getElementById('card-errors');
-      const successDiv = document.getElementById('card-success');
-      errorDiv.classList.add('d-none');
-      successDiv.textContent = message;
-      successDiv.classList.remove('d-none');
-      successDiv.scrollIntoView({
         behavior: 'smooth',
         block: 'nearest'
       });
