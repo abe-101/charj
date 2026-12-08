@@ -28,6 +28,9 @@ class User(AbstractUser):
 
     objects: ClassVar[UserManager] = UserManager()
 
+    def get_full_name(self) -> str:
+        return self.name
+
     def get_absolute_url(self) -> str:
         """Get URL for user's detail view.
 
