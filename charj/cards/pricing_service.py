@@ -63,6 +63,9 @@ def validate_pricing_parameters(
     if interval_count > max_interval_count:
         msg = f"Interval count cannot exceed {max_interval_count}"
         raise InvalidPricingParametersError(msg)
+    if interval == "year" and interval_count > 3:  # noqa: PLR2004
+        msg = "Charges can be at most three years apart"
+        raise InvalidPricingParametersError(msg)
 
 
 def generate_lookup_key(amount_cents: int, interval: str, interval_count: int) -> str:

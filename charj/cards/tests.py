@@ -772,6 +772,13 @@ class TestPricingServiceValidation:
             validate_pricing_parameters(100, "year", 37)
         assert "cannot exceed 36" in str(exc_info.value)
 
+    def test_validate_pricing_parameters_more_than_three_years(self):
+        """Stripe rejects yearly prices more than three years apart."""
+        validate_pricing_parameters(100, "year", 3)
+        with pytest.raises(InvalidPricingParametersError) as exc_info:
+            validate_pricing_parameters(100, "year", 4)
+        assert "three years" in str(exc_info.value)
+
 
 class TestPricingServiceLookupKey:
     """Tests for lookup key generation."""
@@ -1251,7 +1258,7 @@ class TestPricingServiceTieredLookup:
         settings.STRIPE_PRODUCT_ID = "prod_test_123"
         settings.STRIPE_MAX_INTERVAL_COUNT = 36
         # Should not raise
-        price_id = get_or_create_price(100, "year", 36)
+        price_id = get_or_create_price(100, "month", 36)
         assert price_id is not None
 
 
