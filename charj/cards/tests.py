@@ -95,7 +95,8 @@ class TestAddCardView:
         response = add_card_view(request)
         assert response.status_code == HTTPStatus.OK
 
-    def test_card_form_loads_no_analytics(self, user: User, client):
+    def test_card_form_loads_no_analytics(self, user: User, client, settings):
+        settings.POSTHOG_API_KEY = "phc_test"
         client.force_login(user)
 
         add_card = client.get("/cards/add/").content.decode()
@@ -107,11 +108,19 @@ class TestAddCardView:
         assert "posthog.init" not in add_card
 
     @pytest.mark.parametrize("path", ["/", "/how-it-works/", "/pricing/", "/guides/"])
-    def test_marketing_pages_load_analytics(self, client, path):
+    def test_marketing_pages_load_analytics(self, client, settings, path):
+        settings.POSTHOG_API_KEY = "phc_test"
+
         page = client.get(path).content.decode()
 
         assert "googletagmanager.com" in page
         assert "posthog.init" in page
+
+    def test_no_analytics_without_a_posthog_key(self, client):
+        page = client.get("/").content.decode()
+
+        assert "googletagmanager.com" not in page
+        assert "posthog.init" not in page
 
     def test_inline_scripts_carry_the_csp_nonce(self, user: User, client):
         client.force_login(user)

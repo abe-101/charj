@@ -223,7 +223,10 @@ STRIPE_PUBLIC_KEY = env("STRIPE_LIVE_PUBLIC_KEY")
 # Add PostHog middleware only in production
 MIDDLEWARE += ["posthog.integrations.django.PosthogContextMiddleware"]
 
-POSTHOG_API_KEY = env("POSTHOG_API_KEY", default="")
+POSTHOG_API_KEY = env(
+    "POSTHOG_API_KEY",
+    default="phc_mokbvoeNDmF4OkgmtHrT7qN3UoAMgkg7MaitM8zDkh5",
+)
 
 
 def add_request_context(request):

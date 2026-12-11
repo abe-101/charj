@@ -211,6 +211,7 @@ TEMPLATES = [
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
                 "charj.users.context_processors.allauth_settings",
+                "charj.users.context_processors.analytics_settings",
             ],
         },
     },
@@ -403,3 +404,9 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = {
         "frame-ancestors": [NONE],
     },
 }
+
+# PostHog
+# ------------------------------------------------------------------------------
+# Empty everywhere but production, so local and test traffic never reaches
+# the production analytics project.
+POSTHOG_API_KEY = ""

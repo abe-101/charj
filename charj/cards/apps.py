@@ -1,5 +1,4 @@
 import contextlib
-import os
 
 from django.apps import AppConfig
 from django.conf import settings
@@ -15,7 +14,7 @@ class CardsConfig(AppConfig):
         with contextlib.suppress(ImportError):
             import charj.cards.signals  # noqa: F401, PLC0415
 
-        if os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.production":
+        if settings.POSTHOG_API_KEY:
             import posthog  # noqa: PLC0415
 
             posthog.api_key = settings.POSTHOG_API_KEY
