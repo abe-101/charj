@@ -6,3 +6,7 @@ def allauth_settings(request):
     return {
         "ACCOUNT_ALLOW_REGISTRATION": settings.ACCOUNT_ALLOW_REGISTRATION,
     }
+
+
+def analytics_settings(request):
+    return {"ANALYTICS_ENABLED": bool(settings.POSTHOG_API_KEY)}

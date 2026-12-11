@@ -2,11 +2,14 @@ import logging
 from typing import Any
 
 import stripe
+from allauth.account.signals import user_signed_up
 from django.conf import settings
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
 from django.http import HttpRequest
 from djstripe.models import Customer
+
+from charj.analytics import track
 
 from .models import User
 
@@ -42,3 +45,13 @@ def create_stripe_customer(
                     "customer_id": customer.id,
                 },
             )
+
+
+@receiver(signal=user_signed_up)
+def track_sign_up(
+    sender: Any,
+    request: HttpRequest,
+    user: User,
+    **kwargs: dict[str, Any],
+) -> None:
+    track(user, "user_signed_up")
