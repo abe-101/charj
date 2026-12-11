@@ -50,7 +50,11 @@ urlpatterns = [
             login_not_required(
                 TemplateView.as_view(
                     template_name=f"guides/{guide['slug']}.html",
-                    extra_context={"guide": guide, "guides": GUIDES},
+                    extra_context={
+                        "guide": guide,
+                        "guides": GUIDES,
+                        "share_image": f"images/og/guides/{guide['slug']}.png",
+                    },
                 ),
             ),
             name=f"guide-{guide['slug']}",

@@ -44,6 +44,13 @@ def test_share_image_points_at_a_real_file(client, page):
     assert finders.find(static_path)
 
 
+@pytest.mark.parametrize("guide", GUIDES, ids=lambda guide: guide["slug"])
+def test_each_guide_shares_its_own_card(client, guide):
+    html = client.get(reverse(f"guide-{guide['slug']}")).content.decode()
+
+    assert f"/static/images/og/guides/{guide['slug']}.png" in html
+
+
 @pytest.mark.parametrize("page", LANDING_PAGES)
 def test_structured_data_names_the_organization_once(client, page):
     html = client.get(reverse(page)).content.decode()
