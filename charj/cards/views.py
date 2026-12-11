@@ -17,6 +17,7 @@ from django.views.generic import TemplateView
 from djstripe.models import Customer
 from djstripe.models import Subscription
 
+from charj.analytics import track
 from charj.cards.pricing_service import InvalidPricingParametersError
 from charj.cards.pricing_service import PricingError
 from charj.cards.pricing_service import format_price_display
@@ -254,7 +255,7 @@ def _cleanup_payment_method(payment_method_id: str | None, user_id: int) -> None
 
 
 @require_POST
-def create_subscription_view(request):  # noqa: PLR0911, PLR0912, C901
+def create_subscription_view(request):  # noqa: PLR0911, PLR0912, PLR0915, C901
     """Create subscription with custom pricing after payment method is confirmed."""
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required"}, status=401)
@@ -390,6 +391,15 @@ def create_subscription_view(request):  # noqa: PLR0911, PLR0912, C901
                 f" The next charge is on {format_date(next_charge, 'F j, Y')}."
             )
         messages.success(request, confirmation, fail_silently=True)
+        track(
+            request.user,
+            "card_added",
+            {
+                "amount_cents": amount_cents,
+                "interval": interval,
+                "interval_count": interval_count,
+            },
+        )
 
         return JsonResponse(
             {

@@ -289,6 +289,50 @@ class TestCreateSubscriptionView:
             in response.content.decode()
         )
 
+    def test_adding_a_card_is_tracked(
+        self,
+        client,
+        user: User,
+        settings,
+        monkeypatch,
+    ):
+        settings.STRIPE_PRODUCT_ID = "prod_test_123"
+        settings.POSTHOG_API_KEY = "phc_test"
+        captured = []
+        monkeypatch.setattr(
+            "charj.analytics.posthog.capture",
+            lambda event, **kwargs: captured.append((event, kwargs)),
+        )
+        Customer.get_or_create(subscriber=user)
+        client.force_login(user)
+
+        client.post(
+            reverse("cards:create_subscription"),
+            data=json.dumps(
+                {
+                    "payment_method_id": "pm_test_123",
+                    "amount_cents": 100,
+                    "interval": "month",
+                    "interval_count": 6,
+                },
+            ),
+            content_type="application/json",
+        )
+
+        assert captured == [
+            (
+                "card_added",
+                {
+                    "distinct_id": str(user.id),
+                    "properties": {
+                        "amount_cents": 100,
+                        "interval": "month",
+                        "interval_count": 6,
+                    },
+                },
+            ),
+        ]
+
     def test_repeat_submit_reuses_idempotency_key(
         self,
         user: User,
