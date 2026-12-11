@@ -640,6 +640,12 @@ $body-color: $charj-ink-light;
   max-width: 400px;
 }
 
+// Spam-trap field on the sign-up form: off screen, but still filled in by bots
+.honeypot-field {
+  position: absolute;
+  right: -99999px;
+}
+
 // ============================================================================
 // ERROR PAGE STYLES
 // ============================================================================

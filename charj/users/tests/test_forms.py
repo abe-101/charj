@@ -33,3 +33,11 @@ class TestUserAdminCreationForm:
         assert len(form.errors) == 1
         assert "email" in form.errors
         assert form.errors["email"][0] == _("This email has already been taken.")
+
+
+class TestUserSignupForm:
+    def test_signup_page_has_no_inline_styles(self, client, db):
+        page = client.get("/accounts/signup/").content.decode()
+
+        assert 'class="honeypot-field' in page
+        assert "style=" not in page
