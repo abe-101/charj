@@ -42,8 +42,13 @@
           content="{% block twitter_description %}Keep your credit cards active with automated charges.{% endblock twitter_description %}" />
     {# Favicon #}
     <link rel="icon"
-          type="image/x-icon"
-          href="{% static 'images/favicons/favicon.ico' %}" />
+          href="{% static 'images/favicons/favicon.ico' %}"
+          sizes="48x48" />
+    <link rel="icon"
+          href="{% static 'images/favicons/favicon.svg' %}"
+          type="image/svg+xml" />
+    <link rel="apple-touch-icon"
+          href="{% static 'images/favicons/apple-touch-icon.png' %}" />
     {# Fonts #}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
